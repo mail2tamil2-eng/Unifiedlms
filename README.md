@@ -4,12 +4,14 @@ One enterprise LMS built from independently developed React modules. Project rul
 Audit, plan and decisions: [`docs/`](docs/), starting with [`docs/DECISIONS.md`](docs/DECISIONS.md) and
 [`docs/MIGRATION_PLAN.md`](docs/MIGRATION_PLAN.md).
 
-**Status:** Phase 5 done. Migrated modules: **E-Commerce** (`/admin/commerce` for Org Admin, `/store` for Learner) and
-**AI Coach** (`/ai-coach/sources` and `/ai-coach/conversations` for Org Admin and Course Creator, `/ai-coach/courses` for Learner).
+**Status:** Phase 6 done. Migrated modules: **E-Commerce** (`/admin/commerce` for Org Admin, `/store` for Learner),
+**AI Coach** (`/ai-coach/sources` and `/ai-coach/conversations` for Org Admin and Course Creator, `/ai-coach/courses` for Learner) and
+**AI Credits** (`/ai-credits` for Site Admin, Credit Manager and Org Admin; `/ai-credits/plans` and `/ai-credits/monitoring` for Site Admin).
 
 Demo sign-in: `creator@acme.com` / `creator123` (Course Creator) or `admin@lms.com` / `admin123` (Site Admin).
 The user menu has a **Demo: view as role** control for previewing other roles; use it to open E-Commerce
-as **Org Admin** or **Learner**, or the AI Coach learner view as **Learner**.
+as **Org Admin** or **Learner**, or the AI Coach learner view as **Learner**. Sign in as Site Admin and view as **Credit Manager** or
+**Org Admin** to see their AI Credits views.
 
 ## Stack
 React 19 · React Router 8 (data router) · Vite 8 · TypeScript 6 (strict) · Tailwind CSS 4 · Storybook 10 + a11y ·
