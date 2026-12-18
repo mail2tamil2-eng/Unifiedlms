@@ -6,7 +6,7 @@ import { useSession } from '@/platform/auth/session-context.ts';
 import type { ModuleContract } from '@/platform/module-contract.ts';
 
 /**
- * Role home (`/`). Placeholder until the role dashboards (Figma New Dashboard) are migrated in Phase 4:
+ * Role home (`/`). Placeholder until the role dashboards (Figma New Dashboard) are built in Phase 8:
  * it lists the modules the current role can open.
  */
 export function HomePage({ modules }: { modules: readonly ModuleContract[] }) {
