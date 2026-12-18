@@ -136,6 +136,37 @@ test.describe('Content Authoring — create and edit', () => {
     await expect(page.getByRole('textbox', { name: 'Course Outcomes' })).toHaveValue(/Demonstrate proficiency/);
   });
 
+  test('Layout & Branding from the code.zip editor: logo, favicon, header/footer text and a custom background reach the slide (7b)', async ({ page }) => {
+    const errors = trackErrors(page);
+    const png = { name: 'brand.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64') };
+    await openForm(page);
+    await page.getByRole('button', { name: /^Template Selection/ }).click();
+    await page.getByRole('button', { name: 'Custom Template', exact: true }).click();
+    await page.locator('input[type=file][accept=".png,.jpg,.jpeg,.svg"]').setInputFiles(png);
+    await expect(page.getByText('Logo uploaded')).toBeVisible();
+    await page.getByLabel('Upload favicon').setInputFiles(png);
+    await expect(page.getByText('brand.png')).toBeVisible();
+    await page.getByRole('switch', { name: 'Show header' }).click();
+    await page.getByRole('textbox', { name: 'Header text' }).fill('Leadership Academy');
+    await page.getByRole('switch', { name: 'Show footer' }).click();
+    await page.getByRole('textbox', { name: 'Footer text' }).fill('Internal use');
+    await page.getByRole('button', { name: /^Theme & Branding/ }).click();
+    await page.getByRole('switch', { name: 'Let AI choose the best theme' }).click();
+    await page.getByLabel('Custom background color').fill('#123456');
+    expect(await axeViolations(page)).toEqual([]);
+    await generate(page, 'Branded course');
+    const slide = page.getByTestId('course-presentation').first();
+    await expect(slide.locator('.course-slide-header')).toContainText('Leadership Academy');
+    await expect(slide.locator('.course-slide-footer')).toContainText('Internal use');
+    await expect(slide.getByRole('img', { name: 'Course logo' })).toHaveAttribute('src', /^data:image\/png;base64,/);
+    await expect(slide.locator('.course-slide')).toHaveCSS('background-color', 'rgb(18, 52, 86)');
+    await page.getByRole('button', { name: 'Save Draft' }).click();
+    const saved = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!).find((c: { name: string }) => c.name === 'Branded course').draftDocument, COURSES);
+    expect(saved).toMatchObject({ faviconName: 'brand.png', customBgColor: '#123456', headerText: 'Leadership Academy', footerText: 'Internal use' });
+    expect(saved.faviconData).toMatch(/^data:image\/png;base64,/);
+    errors.expectNone();
+  });
+
   test('Edit on a course without saved editor content opens the form with its name', async ({ page }) => {
     await withSession(page, CREATOR_SESSION);
     await page.goto('/authoring/courses');

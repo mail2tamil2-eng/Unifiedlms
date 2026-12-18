@@ -14,7 +14,21 @@ export interface PresentationSettings {
   footerShowPageNum?: boolean;
   footerCopyright?: string;
   footerWatermark?: string;
+  /** Free header and footer text from the code.zip Layout & Branding panel (Phase 7b). */
+  headerText?: string;
+  footerText?: string;
 }
+/** WCAG relative luminance of a #rrggbb colour. */
+function luminance(hex: string) {
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(c => c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+/** Text colour for a button on an author-chosen brand colour: white unless it falls below 4.5:1, then near-black. */
+function onColor(background: string) {
+  if (!/^#[0-9a-f]{6}$/i.test(background)) return '#ffffff';
+  return 1.05 / (luminance(background) + 0.05) >= 4.5 ? '#ffffff' : '#111827';
+}
+
 export default function CoursePresentation({ topic, courseTitle, sectionTitle, index, total, settings }: {
   topic: CourseTopic; courseTitle: string; sectionTitle?: string; index: number; total: number; settings: PresentationSettings;
 }) {
@@ -48,6 +62,7 @@ export default function CoursePresentation({ topic, courseTitle, sectionTitle, i
         <header className="course-slide-header">
           {hLogo && settings.logo && <img src={settings.logo} alt="Course logo" />}
           {hCourseName && <span>{courseTitle || 'Untitled Course'}</span>}
+          {settings.headerText && <span>{settings.headerText}</span>}
           <span>{String(index + 1).padStart(2, '0')}</span>
         </header>
       )}
@@ -61,6 +76,7 @@ export default function CoursePresentation({ topic, courseTitle, sectionTitle, i
         <footer className="course-slide-footer">
           <span style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
             {fCourseName && <span>{courseTitle || 'Untitled Course'}</span>}
+            {settings.footerText && <span>{settings.footerText}</span>}
             {settings.footerCopyright && <span style={{ opacity: 0.7 }}>{settings.footerCopyright}</span>}
             {settings.footerWatermark && <span style={{ opacity: 0.45, fontWeight: 700, letterSpacing: '0.06em' }}>{settings.footerWatermark}</span>}
           </span>
@@ -69,7 +85,7 @@ export default function CoursePresentation({ topic, courseTitle, sectionTitle, i
             <span
               style={{
                 display: 'inline-flex', alignItems: 'center', gap: '0.6cqw',
-                background: settings.primary, color: '#fff',
+                background: settings.primary, color: onColor(settings.primary),
                 borderRadius: settings.buttonStyle === 'pill' ? '999px' : settings.buttonStyle === 'square' ? '0px' : '8px',
                 padding: '0.5cqw 1.4cqw',
                 fontSize: 'clamp(9px,1.4cqw,14px)', fontWeight: 600,

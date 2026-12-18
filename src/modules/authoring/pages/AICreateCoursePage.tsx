@@ -117,6 +117,16 @@ const COMPLEXITY_CONFIG: Record<Complexity, {
 };
 
 // -- Helpers --
+/** Uploaded images are kept as data URLs so they survive a reload and travel with the draft and published snapshot. */
+function readAsDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(file);
+  });
+}
+
 function ToggleSwitch({ enabled, onChange, label }: { enabled: boolean; onChange: (v: boolean) => void; label: string }) {
   return (
     <button
@@ -158,7 +168,12 @@ export function AICreateCoursePage() {
   const [aiTheme, setAiTheme] = useState(true);
   const [themeOpen, setThemeOpen] = useState(false);
   const [designId, setDesignId] = useState('corporate');
-  const [logoPreview] = useState(''); // no upload control in this version (code.zip's branding panel adds one in 7b)
+  // Layout & Branding extras from the code.zip editor (Phase 7b, D-24).
+  const [faviconData, setFaviconData] = useState('');
+  const [faviconName, setFaviconName] = useState('');
+  const [customBgColor, setCustomBgColor] = useState('');
+  const [headerText, setHeaderText] = useState('');
+  const [footerText, setFooterText] = useState('');
 
   // Template Selection
   const [templateOpen, setTemplateOpen]   = useState(false);
@@ -228,7 +243,7 @@ export function AICreateCoursePage() {
   const { getCourse, saveDraftDocument, canPublishFromEditor, publishDocument } = useCourseContext();
   const { courseId: courseIdParam } = useParams();
   const [currentCourseId, setCurrentCourseId] = useState<number | undefined>(courseIdParam ? Number(courseIdParam) : undefined);
-  const draftDocument = (): Record<string, unknown> => ({ step, title, complexity, duration, language, audience, objective, objectives, skillLevel, industry, courseOutcomes, addQuiz, addQuizQuestions, knowledgeCheck, knowledgeCheckQuestions, aiTheme, designId, aiTemplate, templateType, selectedPredefined, selectedTheme, customPrimary, customSecondary, customFont, customBgStyle, customButtonStyle, customFontColor, customLogoPreview, headerEnabled, headerIncludeLogo, headerIncludeCourseName, footerEnabled, footerIncludeCourseName, footerIncludeCopyright, copyrightText, footerIncludePageNum, footerIncludeWatermark, watermarkText, navMode, completionSrcs, quizPassPct, slideViewPct, bookmarking, transcript, seekBar, slideDuration, slideTransition, backgroundMusic, backgroundMusicFile, bgMusicAi, seekBarOption, sections, themeOverride });
+  const draftDocument = (): Record<string, unknown> => ({ step, title, complexity, duration, language, audience, objective, objectives, skillLevel, industry, courseOutcomes, addQuiz, addQuizQuestions, knowledgeCheck, knowledgeCheckQuestions, aiTheme, designId, aiTemplate, templateType, selectedPredefined, selectedTheme, customPrimary, customSecondary, customFont, customBgStyle, customButtonStyle, customFontColor, customLogoPreview, faviconData, faviconName, customBgColor, headerText, footerText, headerEnabled, headerIncludeLogo, headerIncludeCourseName, footerEnabled, footerIncludeCourseName, footerIncludeCopyright, copyrightText, footerIncludePageNum, footerIncludeWatermark, watermarkText, navMode, completionSrcs, quizPassPct, slideViewPct, bookmarking, transcript, seekBar, slideDuration, slideTransition, backgroundMusic, backgroundMusicFile, bgMusicAi, seekBarOption, sections, themeOverride });
   const applyDraft = (doc: Record<string, unknown>) => {
     if ('step' in doc) setStep(doc.step as typeof step);
     if ('title' in doc) setTitle(doc.title as typeof title);
@@ -236,6 +251,11 @@ export function AICreateCoursePage() {
     if ('duration' in doc) setDuration(doc.duration as typeof duration);
     if ('language' in doc) setLanguage(doc.language as typeof language);
     if ('audience' in doc) setAudience(doc.audience as typeof audience);
+    if ('faviconData' in doc) setFaviconData(doc.faviconData as string);
+    if ('faviconName' in doc) setFaviconName(doc.faviconName as string);
+    if ('customBgColor' in doc) setCustomBgColor(doc.customBgColor as string);
+    if ('headerText' in doc) setHeaderText(doc.headerText as string);
+    if ('footerText' in doc) setFooterText(doc.footerText as string);
     if ('skillLevel' in doc) setSkillLevel(doc.skillLevel as typeof skillLevel);
     if ('industry' in doc) setIndustry(doc.industry as typeof industry);
     if ('courseOutcomes' in doc) setCourseOutcomes(doc.courseOutcomes as typeof courseOutcomes);
@@ -351,12 +371,15 @@ export function AICreateCoursePage() {
   const cfg = COMPLEXITY_CONFIG[complexity];
   const allowedSlideTypes = SLIDE_TYPES.filter(s => cfg.slideIds.includes(s.id));
   const design = COURSE_DESIGNS.find(d => d.id === designId) || COURSE_DESIGNS[0];
-  const themeBgColor      = customBgStyle === 'dark' ? '#111827' : customBgStyle === 'warm' ? '#FEF9EE' : '#FFFFFF';
-  const autoFontColor     = customBgStyle === 'dark' ? '#FFFFFF' : '#172033';
+  const presetBgColor     = customBgStyle === 'dark' ? '#111827' : customBgStyle === 'warm' ? '#FEF9EE' : '#FFFFFF';
+  const themeBgColor      = customBgColor || presetBgColor;
+  // A custom background picks light or dark text by its luminance, like the presets.
+  const customBgDark      = /^#[0-9a-f]{6}$/i.test(customBgColor) && parseInt(customBgColor.slice(1, 3), 16) * .299 + parseInt(customBgColor.slice(3, 5), 16) * .587 + parseInt(customBgColor.slice(5, 7), 16) * .114 < 145;
+  const autoFontColor     = (customBgColor ? customBgDark : customBgStyle === 'dark') ? '#FFFFFF' : '#172033';
   const themeFontColor    = customFontColor || autoFontColor;
   const baseSettings: PresentationSettings = aiTheme
-    ? { template: 'vivid-blue', primary: '#134780', accent: '#F48120', background: '#111C2D', foreground: '#FFFFFF', font: 'Inter', buttonStyle: 'rounded', layout: 'single', logo: logoPreview || undefined }
-    : { template: design.template, primary: customPrimary, accent: customSecondary, background: themeBgColor, foreground: themeFontColor, font: customFont, buttonStyle: customButtonStyle, layout: 'single', logo: logoPreview || undefined };
+    ? { template: 'vivid-blue', primary: '#134780', accent: '#F48120', background: '#111C2D', foreground: '#FFFFFF', font: 'Inter', buttonStyle: 'rounded', layout: 'single', logo: customLogoPreview || undefined }
+    : { template: design.template, primary: customPrimary, accent: customSecondary, background: themeBgColor, foreground: themeFontColor, font: customFont, buttonStyle: customButtonStyle, layout: 'single', logo: customLogoPreview || undefined };
 
   const customTemplateOverrides: Partial<PresentationSettings> = templateType === 'custom' ? {
     showHeader: headerEnabled,
@@ -367,6 +390,8 @@ export function AICreateCoursePage() {
     footerShowPageNum: footerIncludePageNum,
     footerCopyright: footerIncludeCopyright ? copyrightText : undefined,
     footerWatermark: footerIncludeWatermark ? watermarkText : undefined,
+    headerText: headerText.trim() || undefined,
+    footerText: footerText.trim() || undefined,
   } : {};
 
   const presentationSettings: PresentationSettings = {
@@ -971,15 +996,24 @@ export function AICreateCoursePage() {
                                 <label style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px', border: `2px dashed ${customLogoPreview ? P : '#D1D5DB'}`, borderRadius: 8, cursor: 'pointer', background: customLogoPreview ? PL : '#FAFAFA', transition: 'all 0.13s' }}
                                   onMouseEnter={e => { if (!customLogoPreview) { (e.currentTarget as HTMLElement).style.borderColor = P; (e.currentTarget as HTMLElement).style.background = PL; } }}
                                   onMouseLeave={e => { if (!customLogoPreview) { (e.currentTarget as HTMLElement).style.borderColor = '#D1D5DB'; (e.currentTarget as HTMLElement).style.background = '#FAFAFA'; } }}>
-                                  <input type="file" accept=".png,.jpg,.jpeg,.svg" style={{ display: 'none' }} onChange={e => { const f = e.target.files?.[0]; if (f && f.size <= 5 * 1024 * 1024) setCustomLogoPreview(URL.createObjectURL(f)); }} />
+                                  <input type="file" accept=".png,.jpg,.jpeg,.svg" style={{ display: 'none' }} onChange={e => { const f = e.target.files?.[0]; if (f && f.size <= 5 * 1024 * 1024) void readAsDataUrl(f).then(setCustomLogoPreview); }} />
                                   {customLogoPreview ? <><img src={customLogoPreview} alt="logo" style={{ height: 28, objectFit: 'contain', maxWidth: 80 }} /><span style={{ fontSize: 13, color: P, fontWeight: 500 }}>Logo uploaded</span><button type="button" onClick={e => { e.preventDefault(); setCustomLogoPreview(''); }} style={{ marginLeft: 'auto', fontSize: 12, color: '#DC2626', background: 'none', border: 'none', cursor: 'pointer' }}>Remove</button></> : <><Upload size={15} color="#6B7280" /><span style={{ fontSize: 13, color: '#6B7280' }}>Upload logo — PNG, JPG, JPEG, SVG · max 5 MB</span></>}
+                                </label>
+                              </div>
+                              <div>
+                                <span style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#374151', marginBottom: 6 }}>Favicon</span>
+                                <label style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px', border: `2px dashed ${faviconData ? P : '#D1D5DB'}`, borderRadius: 8, cursor: 'pointer', background: faviconData ? PL : '#FAFAFA' }}>
+                                  <input type="file" aria-label="Upload favicon" accept="image/png,image/x-icon,image/svg+xml" style={{ position: 'absolute', width: 1, height: 1, opacity: 0 }} onChange={e => { const f = e.target.files?.[0]; if (f && f.size <= 1024 * 1024) { setFaviconName(f.name); void readAsDataUrl(f).then(setFaviconData); } }} />
+                                  {faviconData
+                                    ? <><img src={faviconData} alt="" style={{ width: 20, height: 20, objectFit: 'contain' }} /><span style={{ fontSize: 13, color: P, fontWeight: 500 }}>{faviconName || 'Favicon uploaded'}</span><button type="button" onClick={e => { e.preventDefault(); setFaviconData(''); setFaviconName(''); }} style={{ marginLeft: 'auto', fontSize: 12, color: '#DC2626', background: 'none', border: 'none', cursor: 'pointer' }}>Remove</button></>
+                                    : <><Upload size={15} color="#6B7280" /><span style={{ fontSize: 13, color: '#6B7280' }}>Upload favicon, if applicable — PNG, ICO, SVG · max 1 MB</span></>}
                                 </label>
                               </div>
                               {[{ label: 'Header', enabled: headerEnabled, toggle: () => setHeaderEnabled(v => !v), items: [{ label: 'Organization Logo', value: headerIncludeLogo, set: setHeaderIncludeLogo }, { label: 'Course Name', value: headerIncludeCourseName, set: setHeaderIncludeCourseName }] }, { label: 'Footer', enabled: footerEnabled, toggle: () => setFooterEnabled(v => !v), items: [{ label: 'Course Name', value: footerIncludeCourseName, set: setFooterIncludeCourseName }, { label: 'Page / Slide Number', value: footerIncludePageNum, set: setFooterIncludePageNum }] }].map(section => (
                                 <div key={section.label} style={{ border: '1px solid #E5E7EB', borderRadius: 8, overflow: 'hidden' }}>
                                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px', background: '#F9FAFB' }}>
                                     <span style={{ fontSize: 13, fontWeight: 600, color: '#374151' }}>{section.label}</span>
-                                    <button type="button" onClick={section.toggle} style={{ width: 36, height: 20, borderRadius: 10, background: section.enabled ? P : '#D1D5DB', border: 'none', cursor: 'pointer', position: 'relative', transition: 'background 0.15s', flexShrink: 0 }}>
+                                    <button type="button" role="switch" aria-checked={section.enabled} aria-label={`Show ${section.label.toLowerCase()}`} onClick={section.toggle} style={{ width: 36, height: 20, borderRadius: 10, background: section.enabled ? P : '#D1D5DB', border: 'none', cursor: 'pointer', position: 'relative', transition: 'background 0.15s', flexShrink: 0 }}>
                                       <span style={{ position: 'absolute', top: 2, left: section.enabled ? 18 : 2, width: 16, height: 16, borderRadius: '50%', background: '#fff', transition: 'left 0.15s', boxShadow: '0 1px 3px rgba(0,0,0,0.2)' }} />
                                     </button>
                                   </div>
@@ -991,6 +1025,14 @@ export function AICreateCoursePage() {
                                           <span style={{ fontSize: 13, color: '#374151' }}>{label}</span>
                                         </label>
                                       ))}
+                                      <input
+                                        aria-label={`${section.label} text`}
+                                        value={section.label === 'Header' ? headerText : footerText}
+                                        onChange={e => (section.label === 'Header' ? setHeaderText : setFooterText)(e.target.value)}
+                                        placeholder={section.label === 'Header' ? 'Header text or title (optional)' : 'Footer text (optional)'}
+                                        style={{ border: '1px solid #D1D5DB', borderRadius: 6, padding: '7px 10px', fontSize: 13, outline: 'none', fontFamily: 'inherit' }}
+                                        onFocus={e => { e.currentTarget.style.borderColor = P; }} onBlur={e => { e.currentTarget.style.borderColor = '#D1D5DB'; }}
+                                      />
                                       {section.label === 'Footer' && <>
                                         <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
                                           <input type="checkbox" checked={footerIncludeCopyright} onChange={e => setFooterIncludeCopyright(e.target.checked)} style={{ width: 15, height: 15, accentColor: P, cursor: 'pointer' }} />
@@ -1096,8 +1138,8 @@ export function AICreateCoursePage() {
                                     <span style={{ width: 9, height: 9, borderRadius: '50%', background: theme.primary, border: '1.5px solid rgba(0,0,0,0.1)', flexShrink: 0 }} />
                                     <span style={{ width: 9, height: 9, borderRadius: '50%', background: theme.accent,  border: '1.5px solid rgba(0,0,0,0.1)', flexShrink: 0 }} />
                                   </span>
-                                  <span style={{ fontSize: 10, fontWeight: isSel ? 700 : 400, color: isSel ? theme.primary : '#374151', textAlign: 'center', lineHeight: 1.2, wordBreak: 'break-word' }}>{theme.name}</span>
-                                  {theme.isNew && <span style={{ fontSize: 8, fontWeight: 700, color: '#6B7280', background: '#F3F4F6', borderRadius: 3, padding: '1px 4px' }}>NEW</span>}
+                                  <span style={{ fontSize: 10, fontWeight: isSel ? 700 : 400, color: isSel ? '#111827' : '#374151', textAlign: 'center', lineHeight: 1.2, wordBreak: 'break-word' }}>{theme.name}</span>
+                                  {theme.isNew && <span style={{ fontSize: 11, fontWeight: 700, color: '#4B5563', background: '#F3F4F6', borderRadius: 3, padding: '0 4px' }}>NEW</span>}
                                   {isSel && <Check size={9} color={theme.primary} style={{ position: 'absolute', top: 3, right: 3 }} />}
                                 </button>
                               );
@@ -1118,7 +1160,7 @@ export function AICreateCoursePage() {
                               <span style={{ fontSize: 12, color: '#6B7280', marginRight: 8, fontFamily: 'monospace' }}>{row.value.toUpperCase()}</span>
                               <label style={{ width: 24, height: 24, borderRadius: '50%', cursor: 'pointer', position: 'relative', display: 'block', flexShrink: 0 }}>
                                 <div style={{ width: '100%', height: '100%', borderRadius: '50%', background: row.value, border: '2px solid rgba(0,0,0,0.12)' }} />
-                                <input type="color" value={row.value} onChange={e => { row.set(e.target.value); setAiTheme(false); }} style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', opacity: 0, cursor: 'pointer', border: 'none', padding: 0 }} />
+                                <input type="color" aria-label={row.label} value={row.value} onChange={e => { row.set(e.target.value); setAiTheme(false); }} style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', opacity: 0, cursor: 'pointer', border: 'none', padding: 0 }} />
                               </label>
                             </div>
                           ))}
@@ -1138,12 +1180,17 @@ export function AICreateCoursePage() {
                             <span style={{ fontSize: 13, color: '#374151', flex: 1 }}>Background</span>
                             <div style={{ display: 'flex', background: '#F3F4F6', borderRadius: 7, padding: 2, gap: 2 }}>
                               {(['light', 'warm', 'dark'] as const).map(opt => (
-                                <button key={opt} type="button" onClick={() => { setCustomBgStyle(opt); setAiTheme(false); }}
-                                  style={{ padding: '4px 10px', borderRadius: 5, border: 'none', cursor: 'pointer', fontSize: 12, fontWeight: customBgStyle === opt ? 600 : 400, background: customBgStyle === opt ? '#1E293B' : 'transparent', color: customBgStyle === opt ? '#fff' : '#6B7280', transition: 'all 0.13s', textTransform: 'capitalize' }}>
+                                <button key={opt} type="button" aria-pressed={!customBgColor && customBgStyle === opt} onClick={() => { setCustomBgStyle(opt); setCustomBgColor(''); setAiTheme(false); }}
+                                  style={{ padding: '4px 10px', borderRadius: 5, border: 'none', cursor: 'pointer', fontSize: 12, fontWeight: !customBgColor && customBgStyle === opt ? 600 : 400, background: !customBgColor && customBgStyle === opt ? '#1E293B' : 'transparent', color: !customBgColor && customBgStyle === opt ? '#fff' : '#4B5563', transition: 'all 0.13s', textTransform: 'capitalize' }}>
                                   {opt.charAt(0).toUpperCase() + opt.slice(1)}
                                 </button>
                               ))}
                             </div>
+                            {/* Custom background colour (code.zip "Background Color", Phase 7b) */}
+                            <label title="Custom background colour" style={{ width: 24, height: 24, borderRadius: '50%', cursor: 'pointer', position: 'relative', display: 'block', flexShrink: 0 }}>
+                              <div style={{ width: '100%', height: '100%', borderRadius: '50%', background: customBgColor || presetBgColor, border: `2px solid ${customBgColor ? P : 'rgba(0,0,0,0.12)'}` }} />
+                              <input type="color" aria-label="Custom background color" value={customBgColor || presetBgColor} onChange={e => { setCustomBgColor(e.target.value); setAiTheme(false); }} style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', opacity: 0, cursor: 'pointer', border: 'none', padding: 0 }} />
+                            </label>
                           </div>
 
                           <div style={{ display: 'flex', alignItems: 'center', padding: '8px 12px', background: '#F9FAFB', borderRadius: 8, gap: 10 }}>
@@ -1151,7 +1198,7 @@ export function AICreateCoursePage() {
                             <div style={{ display: 'flex', background: '#F3F4F6', borderRadius: 7, padding: 2, gap: 2 }}>
                               {(['rounded', 'pill', 'square'] as const).map(opt => (
                                 <button key={opt} type="button" onClick={() => { setCustomButtonStyle(opt); setAiTheme(false); }}
-                                  style={{ padding: '4px 10px', borderRadius: 5, border: 'none', cursor: 'pointer', fontSize: 12, fontWeight: customButtonStyle === opt ? 600 : 400, background: customButtonStyle === opt ? '#1E293B' : 'transparent', color: customButtonStyle === opt ? '#fff' : '#6B7280', transition: 'all 0.13s', textTransform: 'capitalize' }}>
+                                  style={{ padding: '4px 10px', borderRadius: 5, border: 'none', cursor: 'pointer', fontSize: 12, fontWeight: customButtonStyle === opt ? 600 : 400, background: customButtonStyle === opt ? '#1E293B' : 'transparent', color: customButtonStyle === opt ? '#fff' : '#4B5563', transition: 'all 0.13s', textTransform: 'capitalize' }}>
                                   {opt.charAt(0).toUpperCase() + opt.slice(1)}
                                 </button>
                               ))}
@@ -1166,7 +1213,7 @@ export function AICreateCoursePage() {
                             )}
                             <label style={{ width: 24, height: 24, borderRadius: '50%', cursor: 'pointer', position: 'relative', display: 'block', flexShrink: 0 }}>
                               <div style={{ width: '100%', height: '100%', borderRadius: '50%', background: themeFontColor, border: '2px solid rgba(0,0,0,0.12)' }} />
-                              <input type="color" value={themeFontColor} onChange={e => setCustomFontColor(e.target.value)} style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', opacity: 0, cursor: 'pointer', border: 'none', padding: 0 }} />
+                              <input type="color" aria-label="Font color" value={themeFontColor} onChange={e => setCustomFontColor(e.target.value)} style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', opacity: 0, cursor: 'pointer', border: 'none', padding: 0 }} />
                             </label>
                           </div>
                         </div>
