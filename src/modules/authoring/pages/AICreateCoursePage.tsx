@@ -1621,6 +1621,7 @@ export function AICreateCoursePage() {
             onBack={() => setStep(1)}
             backLabel="Back to course details"
             onTopicInserted={() => setRightOpen(true)}
+            onRegenerateOutline={() => { void generateCourse(); }}
             onOpenCourseSettings={() => setShowCourseSettings(true)}
           />
         </aside>

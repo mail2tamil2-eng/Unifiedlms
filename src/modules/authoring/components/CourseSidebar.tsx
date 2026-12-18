@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import {
   Plus, MoreHorizontal, FileText, List, Lock,
-  GripVertical, Pencil, Trash2, Sparkles, RefreshCw, X,
+  GripVertical, Pencil, Trash2, Sparkles, RefreshCw, X, Copy, RotateCcw,
   PanelLeftClose, ChevronLeft,
 } from 'lucide-react';
 import { SlideLibraryModal, type SlideComplexity } from './SlideLibraryModal';
@@ -42,6 +42,8 @@ export interface CourseSidebarProps {
   onBack?: () => void;
   backLabel?: string;
   onTopicInserted?: () => void;
+  /** Rebuilds the whole outline (code.zip "Regenerate Outline", Phase 7b). */
+  onRegenerateOutline?: () => void;
   onOpenCourseSettings?: () => void;
 }
 
@@ -124,8 +126,8 @@ function ConfirmModal({
 }) {
   return createPortal(
     <div style={{ position: 'fixed', inset: 0, zIndex: 9998, background: 'rgba(0,0,0,0.35)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <div style={{ background: '#fff', borderRadius: 14, padding: 24, width: 400, maxWidth: 'calc(100vw - 32px)', boxShadow: '0 20px 60px rgba(0,0,0,0.18)', fontFamily: 'Nunito Sans, system-ui, sans-serif' }}>
-        <p style={{ fontSize: 16, fontWeight: 600, color: '#111827', marginBottom: 8 }}>{title}</p>
+      <div role="dialog" aria-modal="true" aria-labelledby="cs-confirm-title" style={{ background: '#fff', borderRadius: 14, padding: 24, width: 400, maxWidth: 'calc(100vw - 32px)', boxShadow: '0 20px 60px rgba(0,0,0,0.18)', fontFamily: 'Nunito Sans, system-ui, sans-serif' }}>
+        <p id="cs-confirm-title" style={{ fontSize: 16, fontWeight: 600, color: '#111827', marginBottom: 8 }}>{title}</p>
         <p style={{ fontSize: 14, color: '#6B7280', marginBottom: 24, lineHeight: 1.6 }}>{message}</p>
         <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
           <button
@@ -287,18 +289,20 @@ export function GenerateSectionModal({
 
 // ── SectionMenu ───────────────────────────────────────────────────────────────
 export function SectionMenu({
-  x, y, onClose, onEdit, onAddWithAI, onRegenerate, onDelete,
+  x, y, onClose, onEdit, onAddWithAI, onDuplicate, onRegenerate, onRegenerateOutline, onDelete,
 }: {
   x: number; y: number; onClose: () => void;
-  onEdit: () => void; onAddWithAI: () => void;
-  onRegenerate: () => void; onDelete: () => void;
+  onEdit: () => void; onAddWithAI: () => void; onDuplicate: () => void;
+  onRegenerate: () => void; onRegenerateOutline?: () => void; onDelete: () => void;
 }) {
   return (
     <PortalMenu x={x} y={y} onClose={onClose}>
       <MenuItem icon={<Pencil size={14} />} label="Edit section" onClick={() => { onEdit(); onClose(); }} />
       <MenuItem icon={<Sparkles size={14} />} label="Add section with AI" onClick={() => { onAddWithAI(); onClose(); }} />
+      <MenuItem icon={<Copy size={14} />} label="Duplicate section" onClick={() => { onDuplicate(); onClose(); }} />
       <MenuItem icon={<GripVertical size={14} />} label="Reorder section" onClick={() => { onClose(); }} />
       <MenuItem icon={<RefreshCw size={14} />} label="Regenerate complete section" onClick={() => { onRegenerate(); onClose(); }} />
+      {onRegenerateOutline && <MenuItem icon={<RotateCcw size={14} />} label="Regenerate outline" onClick={() => { onRegenerateOutline(); onClose(); }} />}
       <MenuItem icon={<Trash2 size={14} />} label="Delete section" danger divider onClick={() => { onDelete(); onClose(); }} />
     </PortalMenu>
   );
@@ -710,7 +714,7 @@ export function SectionItem({
 // ── CourseSidebar ─────────────────────────────────────────────────────────────
 export function CourseSidebar({
   courseTitle, sections, selectedSection, selectedTopic, complexity,
-  onSelectTopic, onSectionsChange, onCollapse, onBack, backLabel = 'Back to courses', onTopicInserted,
+  onSelectTopic, onSectionsChange, onCollapse, onBack, backLabel = 'Back to courses', onTopicInserted, onRegenerateOutline,
 }: CourseSidebarProps) {
   // Inject CSS :hover rule for the insert + button once on mount
   useEffect(() => {
@@ -753,6 +757,7 @@ export function CourseSidebar({
   const [editSection, setEditSection] = useState<{ si: number; title: string } | null>(null);
   const [confirmDelSection, setConfirmDelSection] = useState<number | null>(null);
   const [confirmRegenSection, setConfirmRegenSection] = useState<number | null>(null);
+  const [confirmRegenOutline, setConfirmRegenOutline] = useState(false);
   const [editTopic, setEditTopic] = useState<{ si: number; ti: number; title: string } | null>(null);
   const [confirmDelTopic, setConfirmDelTopic] = useState<{ si: number; ti: number } | null>(null);
   const [confirmRegenTopic, setConfirmRegenTopic] = useState<{ si: number; ti: number } | null>(null);
@@ -784,6 +789,16 @@ export function CourseSidebar({
     const id = sections[si]?.id;
     if (id) setExpandedId(prev => prev === id ? null : prev);
     onSectionsChange(prev => prev.filter((_, i) => i !== si));
+  };
+
+  // From the code.zip editor (Phase 7b): copy a section, with new ids, right after it.
+  const doDuplicateSection = (si: number) => {
+    onSectionsChange(prev => {
+      const orig = prev[si];
+      if (!orig) return prev;
+      const copy: CSSection = { ...orig, id: uid(), title: `${orig.title} (copy)`, topics: orig.topics.map(t => ({ ...t, id: uid() })) };
+      return [...prev.slice(0, si + 1), copy, ...prev.slice(si + 1)];
+    });
   };
 
   const doReorderSection = (from: number, to: number) => {
@@ -1040,7 +1055,9 @@ export function CourseSidebar({
           onClose={() => setSectionMenu(null)}
           onEdit={() => setEditSection({ si: sectionMenu.si, title: sections[sectionMenu.si]?.title ?? '' })}
           onAddWithAI={() => setShowGenerateModal(true)}
+          onDuplicate={() => doDuplicateSection(sectionMenu.si)}
           onRegenerate={() => setConfirmRegenSection(sectionMenu.si)}
+          onRegenerateOutline={onRegenerateOutline && (() => setConfirmRegenOutline(true))}
           onDelete={() => setConfirmDelSection(sectionMenu.si)}
         />
       )}
@@ -1078,6 +1095,17 @@ export function CourseSidebar({
           danger
           onConfirm={() => doDeleteSection(confirmDelSection)}
           onClose={() => setConfirmDelSection(null)}
+        />
+      )}
+
+      {/* ── Regenerate outline confirm ── */}
+      {confirmRegenOutline && onRegenerateOutline && (
+        <ConfirmModal
+          title="Regenerate outline?"
+          message="Every section and slide will be replaced with a newly generated outline. This cannot be undone."
+          confirmLabel="Regenerate"
+          onConfirm={onRegenerateOutline}
+          onClose={() => setConfirmRegenOutline(false)}
         />
       )}
 

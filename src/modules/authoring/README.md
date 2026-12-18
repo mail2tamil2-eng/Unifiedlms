@@ -43,6 +43,7 @@ generation, translation and publishing are the source's simulations.
 - **Layout & Branding from code.zip** (Phase 7b, D-24): favicon (used by the SCORM player page), header and footer
   text, and a custom background colour. The uploaded logo now appears on slides (it did not in the source), and
   slide buttons choose readable text on any brand colour.
+- **Section tools from code.zip** (Phase 7b, D-24): Duplicate section and Regenerate outline in the section menu.
 - **Loading:** the editor and the translation page load on first use (bundle size, F-07).
 - **Dependency:** `motion` (12.23.24, exact) for the source's entrance and modal animations.
 - **Imports:** the source's `components/saas` imports are the shared `@/design-system`.

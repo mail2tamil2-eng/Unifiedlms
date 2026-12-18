@@ -96,6 +96,29 @@ test.describe('Content Authoring — create and edit', () => {
     errors.expectNone();
   });
 
+  test('section tools from the code.zip editor: duplicate a section and regenerate the outline (7b)', async ({ page }) => {
+    const errors = trackErrors(page);
+    await openForm(page);
+    await generate(page, 'Section tools');
+    const sections = page.getByRole('button', { name: 'Section options' });
+    const count = await sections.count();
+    await sections.first().click();
+    await page.getByRole('menuitem', { name: 'Duplicate section' }).click();
+    await expect(sections).toHaveCount(count + 1);
+    await expect(page.getByRole('button', { name: 'Introduction to Section tools (copy)' })).toBeVisible();
+
+    await page.getByRole('textbox', { name: 'Enter topic title…' }).fill('Renamed before regenerating');
+    await sections.first().click();
+    await page.getByRole('menuitem', { name: 'Regenerate outline' }).click();
+    const confirm = page.getByRole('dialog', { name: 'Regenerate outline?' });
+    expect(await axeViolations(page)).toEqual([]);
+    await confirm.getByRole('button', { name: 'Regenerate' }).click();
+    await expect(page.getByRole('button', { name: '1 Course Overview' })).toBeVisible({ timeout: GENERATE });
+    await expect(sections).toHaveCount(count);
+    await expect(page.getByRole('button', { name: /Renamed before regenerating/ })).toHaveCount(0);
+    errors.expectNone();
+  });
+
   test('Save Draft adds the course to My Courses, and Edit reopens it in the editor (D-22)', async ({ page }) => {
     await openForm(page);
     await generate(page, 'Draft round trip');
