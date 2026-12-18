@@ -88,3 +88,24 @@ test('an invalid saved session is cleared and shows login', async ({ page }) => 
   await page.goto('/');
   await expect(page).toHaveURL('/login');
 });
+
+test('workspace pages collapse the sidebar on entry, drop page padding, and leave the saved preference alone', async ({ page }) => {
+  await withSession(page, ADMIN_SESSION);
+  await page.goto('/e2e-fixture');
+  const toggle = page.getByRole('button', { name: /(Collapse|Expand) navigation/ });
+  await expect(toggle).toHaveAccessibleName('Collapse navigation');
+  await expect(page.locator('main')).not.toHaveAttribute('data-workspace');
+
+  await page.goto('/e2e-fixture/workspace');
+  await expect(page.getByRole('heading', { name: 'Workspace fixture' })).toBeVisible();
+  await expect(toggle).toHaveAccessibleName('Expand navigation');
+  await expect(page.locator('main')).toHaveAttribute('data-workspace', 'true');
+  await expect(page.locator('main')).toHaveCSS('padding-left', '0px');
+
+  await toggle.click(); // expand for this visit only
+  await expect(toggle).toHaveAccessibleName('Collapse navigation');
+  await page.getByRole('navigation').getByRole('button', { name: 'Guard fixture' }).click();
+  await expect(page).toHaveURL(/\/e2e-fixture$/);
+  await expect(toggle).toHaveAccessibleName('Collapse navigation');
+  await expect(page.locator('main')).toHaveCSS('padding-left', '32px');
+});

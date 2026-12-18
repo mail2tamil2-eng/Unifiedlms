@@ -4,9 +4,10 @@ One enterprise LMS built from independently developed React modules. Project rul
 Audit, plan and decisions: [`docs/`](docs/), starting with [`docs/DECISIONS.md`](docs/DECISIONS.md) and
 [`docs/MIGRATION_PLAN.md`](docs/MIGRATION_PLAN.md).
 
-**Status:** Phase 6 done. Migrated modules: **E-Commerce** (`/admin/commerce` for Org Admin, `/store` for Learner),
-**AI Coach** (`/ai-coach/sources` and `/ai-coach/conversations` for Org Admin and Course Creator, `/ai-coach/courses` for Learner) and
-**AI Credits** (`/ai-credits` for Site Admin, Credit Manager and Org Admin; `/ai-credits/plans` and `/ai-credits/monitoring` for Site Admin).
+**Status:** Phase 7a done. Migrated modules: **E-Commerce** (`/admin/commerce` for Org Admin, `/store` for Learner),
+**AI Coach** (`/ai-coach/sources` and `/ai-coach/conversations` for Org Admin and Course Creator, `/ai-coach/courses` for Learner),
+**AI Credits** (`/ai-credits` for Site Admin, Credit Manager and Org Admin; `/ai-credits/plans` and `/ai-credits/monitoring` for Site Admin) and
+**Content Authoring** (`/authoring` for Course Creator: dashboard, My Courses, the AI Create Course editor and translations).
 
 Demo sign-in: `creator@acme.com` / `creator123` (Course Creator) or `admin@lms.com` / `admin123` (Site Admin).
 The user menu has a **Demo: view as role** control for previewing other roles; use it to open E-Commerce
@@ -54,6 +55,9 @@ The shell guards each module's routes with its `roles` (signed out → `/login`,
 sidebar from `nav` (filtered by role, grouped by `group`), and gives pages `useSession()` for the user, role and
 tenant. Optional: `Provider` (state shared across the shell), `useNavBadges`, `HeaderAction`, nav `tag`
 (see `src/modules/ecommerce/index.tsx`). Keep a module's existing storage keys; name new ones with `moduleKey(moduleId, name)`.
+A route can set `handle: { workspace: true }` (type `ShellRouteHandle` in `src/shell/AppShell.tsx`) for a
+full-screen editor: the sidebar starts collapsed and the page fills the content area without padding (D-21;
+see `src/modules/authoring/index.tsx`).
 
 ### Design tokens
 Colours, shadows and the font are Tailwind 4 theme tokens in `src/design-system/tokens/tokens.css`, so they are

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Outlet, useLocation, useNavigate } from 'react-router';
+import { Outlet, useLocation, useMatches, useNavigate } from 'react-router';
 import { Eye, Home, LayoutGrid, LogOut } from 'lucide-react';
 import logo from '@/assets/brand/axle-korp-logo.jpg';
 import { AppHeader, AppSidebar, AppToaster, DropdownMenu, type MenuEntry, type NavGroup } from '@/design-system';
@@ -11,6 +11,15 @@ import { DemoRoleBanner } from './DemoRoleBanner';
 import { activeNavId, buildNav, navId } from './nav.ts';
 
 const COLLAPSED_KEY = moduleKey('shell', 'sidebar-collapsed');
+
+/** Route `handle` a module sets on full-screen tools (D-21). */
+export interface ShellRouteHandle {
+  workspace?: boolean;
+}
+
+function isWorkspace(handle: unknown): boolean {
+  return typeof handle === 'object' && handle !== null && (handle as ShellRouteHandle).workspace === true;
+}
 
 function initialCollapsed(): boolean {
   const saved = readJSON<unknown>(COLLAPSED_KEY, null);
@@ -27,6 +36,15 @@ export function AppShell({ modules }: { modules: readonly ModuleContract[] }) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [collapsed, setCollapsed] = useState(initialCollapsed);
+  // Workspace pages (D-21): the sidebar starts collapsed each time one opens and can be expanded
+  // for that visit; the saved preference for normal pages is left alone. No page padding or page scroll.
+  const workspace = useMatches().some((m) => isWorkspace(m.handle));
+  const [workspaceExpanded, setWorkspaceExpanded] = useState(false);
+  const [wasWorkspace, setWasWorkspace] = useState(workspace);
+  if (workspace !== wasWorkspace) {
+    setWasWorkspace(workspace);
+    setWorkspaceExpanded(false);
+  }
   // Called for every registered module, every render (the module list never changes), so hook order is stable.
   const badges = new Map<string, number | undefined>();
   for (const m of modules) {
@@ -51,6 +69,10 @@ export function AppShell({ modules }: { modules: readonly ModuleContract[] }) {
   }));
 
   const toggleCollapsed = () => {
+    if (workspace) {
+      setWorkspaceExpanded((e) => !e);
+      return;
+    }
     setCollapsed((c) => {
       writeJSON(COLLAPSED_KEY, !c);
       return !c;
@@ -92,7 +114,7 @@ export function AppShell({ modules }: { modules: readonly ModuleContract[] }) {
           const path = paths.get(id);
           if (path) navigate(path);
         }}
-        collapsed={collapsed}
+        collapsed={workspace ? !workspaceExpanded : collapsed}
         onToggleCollapsed={toggleCollapsed}
         logo={<img src={logo} alt="Axle KORP" className="h-9 w-auto max-w-[160px] object-contain" />}
         logoMark={
@@ -117,7 +139,12 @@ export function AppShell({ modules }: { modules: readonly ModuleContract[] }) {
           actions={headerActions.map(({ id, HeaderAction }) => HeaderAction && <HeaderAction key={id} />)}
         />
         {demoRole && <DemoRoleBanner role={demoRole} accountRole={user.role} onReset={() => setDemoRole(null)} icon={<Eye aria-hidden className="size-4" />} />}
-        <main id="main" tabIndex={-1} className="flex-1 overflow-y-auto px-8 py-6 focus:outline-none">
+        <main
+          id="main"
+          tabIndex={-1}
+          data-workspace={workspace || undefined}
+          className={workspace ? 'min-h-0 flex-1 overflow-hidden focus:outline-none' : 'flex-1 overflow-y-auto px-8 py-6 focus:outline-none'}
+        >
           <Outlet />
         </main>
       </div>
