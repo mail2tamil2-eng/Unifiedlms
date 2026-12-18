@@ -1,9 +1,10 @@
 import type { ModuleContract } from '@/platform/module-contract';
 import { e2eFixtureModule } from './__fixtures__/e2e-fixture';
+import { aiCoachModule } from './ai-coach';
 import { ecommerceAdminModule, storeModule } from './ecommerce';
 
 /** Migrated modules, in sidebar order. Each is added here when its phase lands. */
-const migrated: readonly ModuleContract[] = [ecommerceAdminModule, storeModule];
+const migrated: readonly ModuleContract[] = [ecommerceAdminModule, storeModule, aiCoachModule];
 
 /** The test fixture is only included when Playwright starts the dev server (removed from normal builds). */
 export const modules: readonly ModuleContract[] =

@@ -4,11 +4,12 @@ One enterprise LMS built from independently developed React modules. Project rul
 Audit, plan and decisions: [`docs/`](docs/), starting with [`docs/DECISIONS.md`](docs/DECISIONS.md) and
 [`docs/MIGRATION_PLAN.md`](docs/MIGRATION_PLAN.md).
 
-**Status:** Phase 4 done. Migrated modules: **E-Commerce** (`/admin/commerce` for Org Admin, `/store` for Learner).
+**Status:** Phase 5 done. Migrated modules: **E-Commerce** (`/admin/commerce` for Org Admin, `/store` for Learner) and
+**AI Coach** (`/ai-coach/sources` and `/ai-coach/conversations` for Org Admin and Course Creator, `/ai-coach/courses` for Learner).
 
 Demo sign-in: `creator@acme.com` / `creator123` (Course Creator) or `admin@lms.com` / `admin123` (Site Admin).
 The user menu has a **Demo: view as role** control for previewing other roles; use it to open E-Commerce
-as **Org Admin** or **Learner**.
+as **Org Admin** or **Learner**, or the AI Coach learner view as **Learner**.
 
 ## Stack
 React 19 · React Router 8 (data router) · Vite 8 · TypeScript 6 (strict) · Tailwind CSS 4 · Storybook 10 + a11y ·
@@ -23,7 +24,7 @@ npm run typecheck
 npm run lint
 npm run storybook        # http://localhost:6006
 npm run build-storybook
-npm test                 # unit tests (node:test), including the E-Commerce FRD maths check
+npm test                 # unit tests (node:test), including the E-Commerce FRD maths and AI Coach model checks
 npm run check:calc       # E-Commerce pricing / coupon / GST maths only
 npm run test:e2e         # Playwright: sign-in, guards, shell, page a11y (own dev server on :5199)
 npm run test:a11y        # builds Storybook, then axe (WCAG 2.2 AA) on every story
