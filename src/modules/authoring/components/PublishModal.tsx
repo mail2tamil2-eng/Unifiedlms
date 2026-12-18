@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   X, CheckCircle2, Sparkles, Download, AlertCircle,
   RotateCcw, Loader2, Check, Upload, Search, ChevronDown, Building2, LayoutDashboard, ArrowLeft,
+  Languages,
 } from 'lucide-react';
 
 interface Section {
@@ -16,6 +17,8 @@ interface Props {
   onClose: () => void;
   onDashboard?: () => void;
   onTranslate?: () => void;
+  /** Called once when publishing finishes, to record the course as published (Q-06). */
+  onPublished?: () => void;
   publishLmsDestination?: string;
   setPublishLmsDestination?: React.Dispatch<React.SetStateAction<string>>;
   publishLmsDropdownOpen?: boolean;
@@ -45,7 +48,7 @@ type GlobalStep  = 'idle' | 'generating' | 'validating' | 'transferring' | 'done
 type Phase       = 'select' | 'publishing' | 'done' | 'error';
 type TenantStatus = 'pending' | 'active' | 'done' | 'error';
 
-export default function PublishModal({ courseTitle, sections, onClose, onDashboard }: Props) {
+export default function PublishModal({ courseTitle, sections, onClose, onDashboard, onTranslate, onPublished }: Props) {
   // ── selection ────────────────────────────────────────────
   const [selectedIds, setSelectedIds] = useState<string[]>(['axlekorp']);
   const [dropOpen, setDropOpen]       = useState(false);
@@ -108,7 +111,7 @@ export default function PublishModal({ courseTitle, sections, onClose, onDashboa
         await sleep(620); if (cancelled) return;
         setTenantStatus(p => ({ ...p, [t.id]: 'done' }));
       }
-      if (!cancelled) { setGlobalStep('done'); setPhase('done'); }
+      if (!cancelled) { setGlobalStep('done'); setPhase('done'); onPublished?.(); }
     };
 
     run();
@@ -442,6 +445,14 @@ export default function PublishModal({ courseTitle, sections, onClose, onDashboa
                   onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = '#fff'; }}>
                   <LayoutDashboard size={14} /> Go to Dashboard
                 </button>
+                {onTranslate && (
+                  <button type="button" onClick={onTranslate}
+                    style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 18px', borderRadius: 9, border: '1.5px solid #E5E7EB', background: '#fff', fontSize: 13, fontWeight: 600, color: '#374151', cursor: 'pointer', transition: 'background 0.15s' }}
+                    onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = '#F9FAFB'; }}
+                    onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = '#fff'; }}>
+                    <Languages size={14} /> Translate course
+                  </button>
+                )}
                 <button onClick={() => {}}
                   style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 18px', borderRadius: 9, border: 'none', background: '#15803D', color: '#fff', fontSize: 13, fontWeight: 600, cursor: 'pointer', transition: 'background 0.15s' }}
                   onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = '#166534'; }}

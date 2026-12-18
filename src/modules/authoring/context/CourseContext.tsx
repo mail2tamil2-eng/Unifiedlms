@@ -36,6 +36,10 @@ interface CourseContextType {
   createDraft: (name: string) => number;
   /** Saves the editor's working copy on a course, creating a draft course the first time. Returns its id. */
   saveDraftDocument: (courseId: number | undefined, name: string, document: Record<string, unknown>) => number;
+  /** Licence check for publishing from the editor: a course that was never published needs a free licence. */
+  canPublishFromEditor: (courseId: number | undefined) => boolean;
+  /** Saves the editor state and marks the course published, with the snapshot translations work from (Q-06). */
+  publishDocument: (courseId: number | undefined, name: string, document: Record<string, unknown>, snapshot: CourseDocument) => number;
   editCourse: (courseId: number) => void;
   copyCourse: (courseId: number) => void;
   deleteCourse: (courseId: number) => void;
@@ -296,6 +300,27 @@ export function CourseProvider({ children }: { children: ReactNode }) {
     return id;
   };
 
+  const canPublishFromEditor = (courseId: number | undefined) => {
+    const course = courseId === undefined ? undefined : allCourses.find(c => c.id === courseId);
+    return course?.hasBeenPublished === true || canPublish();
+  };
+
+  const publishDocument = (courseId: number | undefined, name: string, document: Record<string, unknown>, snapshot: CourseDocument): number => {
+    const id = saveDraftDocument(courseId, name, document);
+    const today = new Date().toISOString().split('T')[0];
+    setAllCourses(prev => prev.map(c => c.id !== id ? c : {
+      ...c,
+      status: 'published',
+      hasBeenPublished: true,
+      canDownload: true,
+      publishedVersion: (c.publishedVersion || 0) + 1,
+      lastUpdated: today,
+      isEdited: false,
+      sourceSnapshot: snapshot,
+    }));
+    return id;
+  };
+
   const editCourse = (courseId: number) => {
     setAllCourses(prev => prev.map(c => {
       if (c.id === courseId && c.status === 'published') {
@@ -373,6 +398,8 @@ export function CourseProvider({ children }: { children: ReactNode }) {
         downloadCourse,
         createDraft,
         saveDraftDocument,
+        canPublishFromEditor,
+        publishDocument,
         editCourse,
         copyCourse,
         deleteCourse,

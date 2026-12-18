@@ -136,3 +136,54 @@ test('translation preview keeps published design and renders selected language a
   await expect(slide).toHaveAttribute('data-template', 'royal-purple');
   errors.expectNone();
 });
+
+/*
+ * Q-06 (approved): publishing from the editor records the course as published, with the snapshot its
+ * translations start from. Follows the source's second translation test, whose wizard steps no longer exist.
+ */
+test('publishing from the editor exposes translation and preserves the published snapshot', async ({ page }) => {
+  const errors = trackErrors(page);
+  await withSession(page, CREATOR_SESSION);
+  await page.goto('/authoring/courses/new');
+  await page.getByPlaceholder('e.g. Introduction to Machine Learning').fill('Review workflow course');
+  await page.getByRole('button', { name: 'Generate Course' }).click();
+  await page.getByRole('button', { name: 'Publish', exact: true }).click({ timeout: 15_000 });
+  await expect(page.getByRole('button', { name: 'Translate course', exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Publish to Axle KORP' }).click();
+  await expect(page.getByText('Course Published!', { exact: true })).toBeVisible({ timeout: 20_000 });
+  await page.getByRole('button', { name: 'Translate course', exact: true }).click();
+  await expect(page).toHaveURL(/\/authoring\/courses\/\d+\/translations$/);
+  await expect(page.getByText('Publish the course to enable translation.')).toHaveCount(0);
+  await page.getByRole('radio', { name: 'Tamil', exact: true }).check();
+  await page.getByRole('button', { name: 'Start translation', exact: true }).click();
+  await page.locator('textarea').first().fill('Edited translation');
+  await page.getByRole('link', { name: '← Back to My Courses', exact: true }).click();
+  await expect(page.getByRole('row').filter({ hasText: 'Review workflow course' })).toContainText('Published');
+  await page.getByRole('button', { name: 'Translate Review workflow course', exact: true }).click();
+  await page.getByRole('button', { name: 'Tamil Needs review', exact: true }).click();
+  await expect(page.locator('textarea').first()).toHaveValue('Edited translation');
+  const course = await page.evaluate(() => JSON.parse(localStorage.getItem('authoring-courses-v1')!).find((c: { name: string }) => c.name === 'Review workflow course'));
+  expect(course.status).toBe('published');
+  expect(course.publishedVersion).toBe(1);
+  expect(course.sourceSnapshot.title).toBe('Review workflow course');
+  expect(course.sourceSnapshot.sections.length).toBe(course.draftDocument.sections.length);
+  expect(course.sourceSnapshot.settings.selectedTemplate).toBe(course.sourceSnapshot.settings.presentationSettings.template);
+  expect(course.sourceSnapshot.settings.bookmarking).toBe(true);
+  errors.expectNone();
+});
+
+test('publishing a new course from the editor needs a free licence', async ({ page }) => {
+  await withSession(page, CREATOR_SESSION);
+  await page.goto('/authoring/courses');
+  await page.evaluate(() => {
+    const courses = JSON.parse(localStorage.getItem('authoring-courses-v1')!);
+    const filler = Array.from({ length: 50 }, (_, i) => ({ ...courses[0], id: 1000 + i, name: `Licensed ${i}`, status: 'published', hasBeenPublished: true }));
+    localStorage.setItem('authoring-courses-v1', JSON.stringify([...courses, ...filler]));
+  });
+  await page.goto('/authoring/courses/new');
+  await page.getByPlaceholder('e.g. Introduction to Machine Learning').fill('Over the limit');
+  await page.getByRole('button', { name: 'Generate Course' }).click();
+  await page.getByRole('button', { name: 'Publish', exact: true }).click({ timeout: 15_000 });
+  await expect(page.getByText('License limit reached')).toBeVisible();
+  await expect(page.getByText('Publish to LMS', { exact: true })).toHaveCount(0);
+});

@@ -35,6 +35,9 @@ generation, translation and publishing are the source's simulations.
   grey text is darker; the dashboard's orange "Resume Editing" button uses the `accent-strong` token (white on orange-500 is 2.9:1); the slide footer mutes its
   text colour instead of fading the whole footer, which had put the Next button under 4.5:1; entrance animations
   respect "reduce motion" (`MotionConfig`).
+- **Publishing from the editor** (Phase 7b, D-23): when the publish dialog finishes, the course is saved as
+  Published with the snapshot its translations use, and **Translate course** opens them. A course that was
+  never published needs a free licence, as in My Courses.
 - **Loading:** the editor and the translation page load on first use (bundle size, F-07).
 - **Dependency:** `motion` (12.23.24, exact) for the source's entrance and modal animations.
 - **Imports:** the source's `components/saas` imports are the shared `@/design-system`.
@@ -55,7 +58,7 @@ None of this was reachable from the UI.
 ## Not changed yet
 - Inline style colours are the source's hex values, not tokens (F-10). oxlint reports 96 warnings here, all source
   patterns; there are no errors.
-- Publishing from the editor does not add or update the course in My Courses, as in the source (Q-06).
+- The publish dialog's "Download SCORM" button does nothing, as in the source.
 
 ## Tests
 - `tests/authoring.spec.ts`: access, workspace mode, the form, outline editing (rename, slide library, add

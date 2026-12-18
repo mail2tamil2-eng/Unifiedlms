@@ -12,6 +12,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { toast } from 'sonner';
 import ScormPreviewModal from '../components/ScormPreviewModal';
 import PublishModal from '../components/PublishModal';
+import type { CourseDocument } from '../translation/model';
 import { useCourseContext } from '../context/CourseContext';
 import { generateSlideContent, type CourseTopic } from '../courseContent';
 import CoursePresentation, { type PresentationSettings } from '../components/CoursePresentation';
@@ -217,7 +218,7 @@ export function AICreateCoursePage() {
   const [showPublish, setShowPublish] = useState(false);
 
   // -- Saved drafts (Phase 7a, D-22): Save Draft stores this working copy on the course; Edit reopens it --
-  const { getCourse, saveDraftDocument } = useCourseContext();
+  const { getCourse, saveDraftDocument, canPublishFromEditor, publishDocument } = useCourseContext();
   const { courseId: courseIdParam } = useParams();
   const [currentCourseId, setCurrentCourseId] = useState<number | undefined>(courseIdParam ? Number(courseIdParam) : undefined);
   const draftDocument = (): Record<string, unknown> => ({ step, title, complexity, duration, language, audience, objective, objectives, addQuiz, addQuizQuestions, knowledgeCheck, knowledgeCheckQuestions, aiTheme, designId, aiTemplate, templateType, selectedPredefined, selectedTheme, customPrimary, customSecondary, customFont, customBgStyle, customButtonStyle, customFontColor, customLogoPreview, headerEnabled, headerIncludeLogo, headerIncludeCourseName, footerEnabled, footerIncludeCourseName, footerIncludeCopyright, copyrightText, footerIncludePageNum, footerIncludeWatermark, watermarkText, navMode, completionSrcs, quizPassPct, slideViewPct, bookmarking, transcript, seekBar, slideDuration, slideTransition, backgroundMusic, backgroundMusicFile, bgMusicAi, seekBarOption, sections, themeOverride });
@@ -288,6 +289,26 @@ export function AICreateCoursePage() {
     loadedCourse.current = id;
     setCurrentCourseId(id);
     toast.success('Draft saved', { description: `"${title}" saved.` });
+  };
+  // Publishing records the course as published, with the snapshot its translations start from (Q-06).
+  const openPublish = () => {
+    if (!canPublishFromEditor(currentCourseId)) {
+      toast.error('License limit reached', { description: 'Please contact your Administrator to increase your license allocation.' });
+      return;
+    }
+    setShowPublish(true);
+  };
+  const recordPublished = () => {
+    const doc = draftDocument();
+    const { title: _title, sections: _sections, ...rest } = doc;
+    const snapshot = {
+      title: title.trim(),
+      sections: sections as unknown as CourseDocument['sections'],
+      settings: { ...rest, selectedTemplate: presentationSettings.template, presentationSettings },
+    };
+    const id = publishDocument(currentCourseId, title.trim(), doc, snapshot);
+    loadedCourse.current = id;
+    setCurrentCourseId(id);
   };
   const [showScorm, setShowScorm] = useState(false);
   const [publishDest, setPublishDest] = useState('Zell Learning');
@@ -1564,7 +1585,7 @@ export function AICreateCoursePage() {
             isSidebarCollapsed={isSidebarCollapsed}
             onToggleRightPanel={() => setRightOpen(v => !v)}
             onOpenCourseSettings={() => setShowCourseSettings(true)}
-            onPublish={() => setShowPublish(true)}
+            onPublish={openPublish}
             onPreview={() => setShowScorm(true)}
             onSaveDraft={saveDraft}
             onApplyTheme={handleApplyTheme}
@@ -1985,7 +2006,8 @@ export function AICreateCoursePage() {
           setPublishDone={setPublishDone}
           onClose={() => { setShowPublish(false); setPublishPushed(false); setPublishDone(false); }}
           onDashboard={() => navigate(authoringPaths.courses)}
-          onTranslate={() => navigate(authoringPaths.courses)}
+          onTranslate={currentCourseId === undefined ? undefined : () => navigate(authoringPaths.translations(currentCourseId))}
+          onPublished={recordPublished}
         />
       )}
       {showScorm && (
