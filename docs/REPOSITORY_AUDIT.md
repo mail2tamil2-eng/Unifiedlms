@@ -19,8 +19,8 @@
 | 5 | **AI Credit Management** | `mail2tamil2-eng/ai-credit-management` | Fork of #4, upgraded to React 19 | 2026-10-30 | Inspected |
 | 6 | **AI Coach** | `mail2tamil2-eng/Ai-coach` | Fork of #5 | 2026-10-29 | Inspected |
 | 7 | **E-Commerce** | `mail2tamil2-eng/E-commerce` | New app built with #4's `saas/` library | 2026-12-08 | Inspected |
-| 8 | **Competency Management** (latest) | `mta82645ta-maker/Compentecy-review` | Fork of #9 (owned by a different GitHub account) | 2026-11-13 | Inspected |
-| 9 | **Competency Management** (earlier) | `mail2tamil2-eng/competency` | Figma Make → Claude Code | 2026-11-03 | Inspected (compared against #8) |
+| 8 | **Competency Management** (later fork, *not canonical*, D-06) | `mta82645ta-maker/Compentecy-review` | Fork of #9 (owned by a different GitHub account) | 2026-11-13 | Inspected |
+| 9 | **Competency Management** (**canonical**, D-06) | `mail2tamil2-eng/competency` | Figma Make → Claude Code | 2026-11-03 | Inspected (compared against #8) |
 | 10 | **Axle Studio** (early survey prototype) | `mail2tamil2-eng/axle-studio` | Vite JSX starter | 2026-05-28 (initial commit only) | Inspected: superseded by #2 |
 | 11 | **Novac Learning website** | `mail2tamil2-eng/Lms-website` | Vite JSX marketing site | 2026-12-16 | Inspected: marketing site, not an app module |
 

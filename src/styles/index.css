@@ -1,0 +1,24 @@
+/* Global styles. Design tokens arrive in Phase 2 (src/design-system/tokens). */
+@import '@fontsource/nunito-sans/400.css';
+@import '@fontsource/nunito-sans/500.css';
+@import '@fontsource/nunito-sans/600.css';
+@import '@fontsource/nunito-sans/700.css';
+@import '@fontsource/nunito-sans/800.css';
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Nunito Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    @apply bg-gray-50 font-sans text-gray-900 antialiased;
+    font-size: 13px;
+  }
+}

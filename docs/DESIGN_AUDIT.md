@@ -133,7 +133,9 @@ The good news: **V2, FIG and SVA already agree on a blue primary** (`#1565F0` â‰
 - **Competency** has the most refined readability work, but it is a global CSS system (`.cm-*`) that would conflict with Tailwind and the shared components. Keep its **type-scale findings** as input to the token decision.
 - **Revamp LMS / Survey** carry the most features, but they have no tokens, use the system font, have contrast failures and inconsistent accents.
 
-**Decisions needed from you (Product Designer) before tokens are frozen:**
+**Decisions** (status 2026-12-18, see DECISIONS.md): primary blue with orange accent (D-03); standard SaaS type scale with Nunito Sans (D-04); Axle KORP (D-05); sidebar still open (Q-01).
+
+Original questions:
 1. **Primary colour:** blue (`#155DFC` FIG / `#1565F0` V2) vs E-commerce orange gradient. Recommendation: **blue**, with orange as the brand accent only.
 2. **Sidebar:** FIG navy icon rail (64 px) vs V2 white expandable sidebar (256/80 px). Many modules have 5â€“10 nav items with labels; an icon-only rail needs tooltips plus a second-level nav (the FIG page tabs).
 3. **Font:** Nunito Sans (used by 5 repos) vs the font in FIG (looks like Inter; please confirm).
