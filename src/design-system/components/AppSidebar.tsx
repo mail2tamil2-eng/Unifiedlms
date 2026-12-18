@@ -73,17 +73,17 @@ function NavItemRow({
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
           'disabled:cursor-not-allowed disabled:opacity-50',
           collapsed ? 'justify-center px-0' : 'gap-2.5 pl-2.5 pr-2.5',
-          active ? 'bg-accent-soft' : 'hover:bg-surface-page',
+          active ? 'bg-primary-soft' : 'hover:bg-surface-page',
         )}
       >
-        <span className={cn('relative flex size-[34px] shrink-0 items-center justify-center rounded-[9px] transition-colors', active ? 'bg-accent' : 'bg-surface-muted')}>
+        <span className={cn('relative flex size-[34px] shrink-0 items-center justify-center rounded-[9px] transition-colors', active ? 'bg-primary' : 'bg-surface-muted')}>
           <Icon className={cn('size-[17px]', active ? 'text-white' : 'text-fg-muted')} />
           {collapsed && !!item.badge && <span aria-hidden className="absolute -right-1 -top-1 size-2.5 rounded-full border-2 border-white bg-primary" />}
         </span>
 
         {!collapsed && (
           <>
-            <span className={cn('flex-1 text-[13px] leading-snug', active ? 'font-semibold text-accent-strong' : 'font-medium text-fg-muted')}>
+            <span className={cn('flex-1 text-[13px] leading-snug', active ? 'font-semibold text-primary-strong' : 'font-medium text-fg-muted')}>
               {item.label}
             </span>
 
@@ -119,7 +119,7 @@ function NavItemRow({
                     'flex min-h-9 w-full items-center rounded-lg py-1.5 pl-3 pr-2.5 text-left transition-colors duration-100',
                     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
                     'disabled:cursor-not-allowed disabled:opacity-40',
-                    childActive ? 'bg-accent-soft font-semibold text-accent-strong' : 'font-medium text-fg-muted hover:bg-surface-page',
+                    childActive ? 'bg-primary-soft font-semibold text-primary-strong' : 'font-medium text-fg-muted hover:bg-surface-page',
                   )}
                   style={{ fontSize: 13 }}
                 >
@@ -149,7 +149,7 @@ function NavItemRow({
   );
 }
 
-/** Left navigation: 220px expanded / 64px collapsed, orange active state. Position it yourself. */
+/** Left navigation: 220px expanded / 64px collapsed, blue active state (D-14). Position it yourself. */
 export function AppSidebar({
   groups, activeId, onNavigate, collapsed = false, onToggleCollapsed, logo, logoMark, footer, footerCollapsed, className,
 }: AppSidebarProps) {
