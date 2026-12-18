@@ -1,0 +1,79 @@
+/*
+ * Axle KORP design tokens: the single source of truth for colour, shadow and type.
+ * Values come from the SaaS component library (Content-creation `saas/tokens.ts` and CLAUDE.md
+ * "Current product palette"), approved in docs/DECISIONS.md (D-03 blue primary, D-04 SaaS type scale).
+ * Every value here is mirrored in tokens.ts; tokens.test.ts fails if the two drift.
+ *
+ * Tailwind 4 turns each `--color-*` into utilities (bg-primary, text-fg-muted, border-border-field…)
+ * and each `--shadow-*` into shadow-* utilities.
+ */
+@theme {
+  --font-sans: 'Nunito Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* Primary (blue): actions, links, focus, selection */
+  --color-primary: #1565f0;
+  --color-primary-hover: #1a63e8;
+  --color-primary-soft: #ebf3ff;
+  --color-primary-soft-hover: #dbeafe;
+  --color-primary-strong: #1254c7; /* text on primary-soft (6.0:1) */
+  --color-primary-border: #93c5fd;
+
+  /* Accent (brand orange): decorative fills and dots only; never behind white text */
+  --color-accent: #f97316;
+  --color-accent-strong: #c2410c; /* orange text and buttons with white text (5.2:1) */
+  --color-accent-strong-hover: #9a3412;
+  --color-accent-soft: #fff3e5; /* active navigation background */
+
+  /* Text */
+  --color-fg: #111827;
+  --color-fg-body: #374151;
+  --color-fg-secondary: #4b5563; /* muted text on tinted surfaces (6.9:1 on chip grey) */
+  --color-fg-muted: #6b7280; /* 4.8:1 on white */
+  --color-fg-disabled: #9ca3af; /* disabled only, never readable text */
+
+  /* Lines and surfaces */
+  --color-border: #e5e7eb; /* decorative: cards, dividers */
+  --color-border-field: #6b7280; /* inputs, checkboxes, toggles (4.8:1, WCAG 1.4.11) */
+  --color-surface: #ffffff;
+  --color-surface-page: #f9fafb;
+  --color-surface-muted: #f3f4f6; /* chips, hover rows, tab rails */
+  --color-surface-inverse: #1f2937; /* dark tooltips */
+  --color-disabled: #c4c4c4; /* disabled fills (exempt from contrast) */
+
+  /* Status (700-level for text and icons) */
+  --color-danger: #dc2626;
+  --color-danger-strong: #b91c1c;
+  --color-warning-strong: #b45309;
+  --color-success-strong: #15803d;
+
+  /* Brand scales (from the logo). Navy 700 and orange 400/500 are the logo colours.
+     Use for brand moments (logo, slides, illustrations), not for UI actions. */
+  --color-brand-navy-50: #eef4fb;
+  --color-brand-navy-100: #d6e4f4;
+  --color-brand-navy-200: #adc8e8;
+  --color-brand-navy-300: #7ea6d6;
+  --color-brand-navy-400: #4b7fbf;
+  --color-brand-navy-500: #2a62a3;
+  --color-brand-navy-600: #1b5491;
+  --color-brand-navy-700: #154880;
+  --color-brand-navy-800: #10375f;
+  --color-brand-navy-900: #0b2642;
+  --color-brand-orange-50: #fef3e9;
+  --color-brand-orange-100: #fde3cb;
+  --color-brand-orange-200: #fbc795;
+  --color-brand-orange-300: #f8a65c;
+  --color-brand-orange-400: #f48120;
+  --color-brand-orange-500: #f05a28;
+  --color-brand-orange-600: #d4461a;
+  --color-brand-orange-700: #a93715;
+  --color-brand-orange-800: #7f2a12;
+  --color-brand-orange-900: #551d0d;
+
+  /* Elevation and focus */
+  --shadow-popover: 0 12px 32px rgba(15, 23, 42, 0.12);
+  --shadow-tooltip: 0 4px 12px rgba(0, 0, 0, 0.15);
+  --shadow-raised: 0 4px 12px rgba(15, 23, 42, 0.08);
+  --shadow-thumb: 0 1px 3px rgba(0, 0, 0, 0.2);
+  --shadow-focus: 0 0 0 3px rgba(21, 101, 240, 0.12);
+  --shadow-focus-danger: 0 0 0 3px rgba(220, 38, 38, 0.12);
+}
