@@ -119,6 +119,23 @@ test.describe('Content Authoring — create and edit', () => {
     expect(saved[0].draftDocument.title).toBe('Draft round trip');
   });
 
+  test('course details from the code.zip editor: skill level, industry and AI outcomes are kept with the draft (7b)', async ({ page }) => {
+    await openForm(page);
+    await page.getByRole('button', { name: 'expert', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'expert', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await page.getByLabel('Industry').selectOption('Healthcare');
+    await page.getByRole('button', { name: 'AI Generate outcomes' }).click();
+    await expect(page.getByRole('textbox', { name: 'Course Outcomes' })).toHaveValue(/Explain the fundamental concepts/);
+    await generate(page, 'Detailed course');
+    await page.getByRole('button', { name: 'Save Draft' }).click();
+    await page.goto('/authoring/courses');
+    await page.getByRole('row').filter({ hasText: 'Detailed course' }).getByRole('button', { name: /Edit/ }).click();
+    await page.getByRole('button', { name: 'Back to course details' }).click();
+    await expect(page.getByRole('button', { name: 'expert', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByLabel('Industry')).toHaveValue('Healthcare');
+    await expect(page.getByRole('textbox', { name: 'Course Outcomes' })).toHaveValue(/Demonstrate proficiency/);
+  });
+
   test('Edit on a course without saved editor content opens the form with its name', async ({ page }) => {
     await withSession(page, CREATOR_SESSION);
     await page.goto('/authoring/courses');

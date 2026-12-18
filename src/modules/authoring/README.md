@@ -38,6 +38,8 @@ generation, translation and publishing are the source's simulations.
 - **Publishing from the editor** (Phase 7b, D-23): when the publish dialog finishes, the course is saved as
   Published with the snapshot its translations use, and **Translate course** opens them. A course that was
   never published needs a free licence, as in My Courses.
+- **Course details from code.zip** (Phase 7b, D-24): Skill Level, Industry and Course Outcomes (with "AI Generate")
+  on the Create Course form, kept with the draft.
 - **Loading:** the editor and the translation page load on first use (bundle size, F-07).
 - **Dependency:** `motion` (12.23.24, exact) for the source's entrance and modal animations.
 - **Imports:** the source's `components/saas` imports are the shared `@/design-system`.

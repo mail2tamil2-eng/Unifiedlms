@@ -66,6 +66,9 @@ const COURSE_DESIGNS = [
   { id: 'elegant',   name: 'Elegant',    template: 'health-harmony',   theme: 'elegant-dark',    description: 'Rich and refined' },
 ];
 
+// Course detail options added from the code.zip editor (Phase 7b, D-20).
+const SKILL_LEVELS = ['beginner', 'intermediate', 'expert'] as const;
+const INDUSTRIES   = ['Technology', 'Education', 'Healthcare', 'Finance', 'Manufacturing', 'Retail', 'Custom'];
 const LANGUAGES   = ['English', 'Spanish', 'French', 'German', 'Hindi', 'Arabic', 'Portuguese'];
 const THEME_FONTS = ['Inter', 'Roboto', 'Open Sans', 'Montserrat', 'Lato', 'Playfair Display', 'Merriweather'];
 
@@ -140,6 +143,10 @@ export function AICreateCoursePage() {
   const [objective, setObjective] = useState('');
   const [objectives, setObjectives] = useState<string[]>(['']);
   const [generatingObj, setGeneratingObj] = useState(false);
+  const [skillLevel, setSkillLevel] = useState<(typeof SKILL_LEVELS)[number]>('beginner');
+  const [industry, setIndustry] = useState('Technology');
+  const [courseOutcomes, setCourseOutcomes] = useState('');
+  const [generatingOutcomes, setGeneratingOutcomes] = useState(false);
 
   // Assessment Settings
   const [addQuiz, setAddQuiz] = useState(false);
@@ -221,7 +228,7 @@ export function AICreateCoursePage() {
   const { getCourse, saveDraftDocument, canPublishFromEditor, publishDocument } = useCourseContext();
   const { courseId: courseIdParam } = useParams();
   const [currentCourseId, setCurrentCourseId] = useState<number | undefined>(courseIdParam ? Number(courseIdParam) : undefined);
-  const draftDocument = (): Record<string, unknown> => ({ step, title, complexity, duration, language, audience, objective, objectives, addQuiz, addQuizQuestions, knowledgeCheck, knowledgeCheckQuestions, aiTheme, designId, aiTemplate, templateType, selectedPredefined, selectedTheme, customPrimary, customSecondary, customFont, customBgStyle, customButtonStyle, customFontColor, customLogoPreview, headerEnabled, headerIncludeLogo, headerIncludeCourseName, footerEnabled, footerIncludeCourseName, footerIncludeCopyright, copyrightText, footerIncludePageNum, footerIncludeWatermark, watermarkText, navMode, completionSrcs, quizPassPct, slideViewPct, bookmarking, transcript, seekBar, slideDuration, slideTransition, backgroundMusic, backgroundMusicFile, bgMusicAi, seekBarOption, sections, themeOverride });
+  const draftDocument = (): Record<string, unknown> => ({ step, title, complexity, duration, language, audience, objective, objectives, skillLevel, industry, courseOutcomes, addQuiz, addQuizQuestions, knowledgeCheck, knowledgeCheckQuestions, aiTheme, designId, aiTemplate, templateType, selectedPredefined, selectedTheme, customPrimary, customSecondary, customFont, customBgStyle, customButtonStyle, customFontColor, customLogoPreview, headerEnabled, headerIncludeLogo, headerIncludeCourseName, footerEnabled, footerIncludeCourseName, footerIncludeCopyright, copyrightText, footerIncludePageNum, footerIncludeWatermark, watermarkText, navMode, completionSrcs, quizPassPct, slideViewPct, bookmarking, transcript, seekBar, slideDuration, slideTransition, backgroundMusic, backgroundMusicFile, bgMusicAi, seekBarOption, sections, themeOverride });
   const applyDraft = (doc: Record<string, unknown>) => {
     if ('step' in doc) setStep(doc.step as typeof step);
     if ('title' in doc) setTitle(doc.title as typeof title);
@@ -229,6 +236,9 @@ export function AICreateCoursePage() {
     if ('duration' in doc) setDuration(doc.duration as typeof duration);
     if ('language' in doc) setLanguage(doc.language as typeof language);
     if ('audience' in doc) setAudience(doc.audience as typeof audience);
+    if ('skillLevel' in doc) setSkillLevel(doc.skillLevel as typeof skillLevel);
+    if ('industry' in doc) setIndustry(doc.industry as typeof industry);
+    if ('courseOutcomes' in doc) setCourseOutcomes(doc.courseOutcomes as typeof courseOutcomes);
     if ('objective' in doc) setObjective(doc.objective as typeof objective);
     if ('objectives' in doc) setObjectives(doc.objectives as typeof objectives);
     if ('addQuiz' in doc) setAddQuiz(doc.addQuiz as typeof addQuiz);
@@ -406,6 +416,15 @@ export function AICreateCoursePage() {
   const goToSlide = (idx: number) => {
     const s = allSlides[Math.max(0, Math.min(idx, allSlides.length - 1))];
     if (s) selectSlide(s.si, s.ti);
+  };
+
+  // From the code.zip editor: a simulated AI draft of the outcomes, like the objectives generator.
+  const generateOutcomes = () => {
+    setGeneratingOutcomes(true);
+    setTimeout(() => {
+      setCourseOutcomes('1. Explain the fundamental concepts and terminology\n2. Apply key principles to practical problems\n3. Analyze scenarios and identify best practices\n4. Demonstrate proficiency through assessments');
+      setGeneratingOutcomes(false);
+    }, 1200);
   };
 
   const generateObjective = () => {
@@ -722,6 +741,30 @@ export function AICreateCoursePage() {
               </div>
             </div>
 
+            {/* Card: Skill Level & Industry (code.zip course details, Phase 7b) */}
+            <div style={{ background: '#fff', border: '1px solid #E5E7EB', borderRadius: 12, padding: '20px 24px' }}>
+              <h2 style={{ fontSize: 14, fontWeight: 700, color: '#111827', margin: '0 0 14px' }}>Skill Level &amp; Industry</h2>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+                <div role="group" aria-labelledby="skill-level-label">
+                  <span id="skill-level-label" style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#374151', marginBottom: 6 }}>Skill Level</span>
+                  <div style={{ display: 'flex', gap: 8 }}>
+                    {SKILL_LEVELS.map(level => (
+                      <button
+                        key={level} type="button" aria-pressed={skillLevel === level} onClick={() => setSkillLevel(level)}
+                        style={{ flex: 1, padding: '9px 0', borderRadius: 8, fontSize: 13, fontWeight: 500, textTransform: 'capitalize', cursor: 'pointer', border: `1px solid ${skillLevel === level ? P : '#D1D5DB'}`, background: skillLevel === level ? P : '#fff', color: skillLevel === level ? '#fff' : '#374151', transition: 'all 0.12s' }}
+                      >
+                        {level}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <label htmlFor="course-industry" style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#374151', marginBottom: 6 }}>Industry</label>
+                  <SelectInput id="course-industry" value={industry} onChange={e => setIndustry(e.target.value)} options={INDUSTRIES} />
+                </div>
+              </div>
+            </div>
+
             {/* Card: Target Audience */}
             <div style={{ background: '#fff', border: '1px solid #E5E7EB', borderRadius: 12, padding: '20px 24px' }}>
               <h2 style={{ fontSize: 14, fontWeight: 700, color: '#111827', margin: '0 0 14px' }}>
@@ -787,6 +830,31 @@ export function AICreateCoursePage() {
               >
                 <Plus size={13} /> Add objective
               </button>
+            </div>
+
+            {/* Card: Course Outcomes (code.zip course details, Phase 7b) */}
+            <div style={{ background: '#fff', border: '1px solid #E5E7EB', borderRadius: 12, padding: '20px 24px' }}>
+              <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, marginBottom: 14 }}>
+                <div>
+                  <h2 id="course-outcomes-label" style={{ fontSize: 14, fontWeight: 700, color: '#111827', margin: 0 }}>Course Outcomes</h2>
+                  <p style={{ fontSize: 13, color: '#6B7280', margin: '3px 0 0' }}>The specific skills or knowledge learners will gain</p>
+                </div>
+                <button
+                  type="button" aria-label="AI Generate outcomes" onClick={generateOutcomes} disabled={generatingOutcomes}
+                  style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 13, fontWeight: 500, color: P, background: PL, border: 'none', borderRadius: 7, padding: '6px 12px', cursor: 'pointer', opacity: generatingOutcomes ? 0.6 : 1, whiteSpace: 'nowrap' as const, flexShrink: 0 }}
+                >
+                  <Sparkles size={12} /> {generatingOutcomes ? 'Generating...' : 'AI Generate'}
+                </button>
+              </div>
+              <textarea
+                aria-labelledby="course-outcomes-label"
+                rows={4}
+                style={{ ...fieldStyle, resize: 'vertical' }}
+                placeholder="List the specific skills or knowledge learners will gain..."
+                value={courseOutcomes}
+                onChange={e => setCourseOutcomes(e.target.value)}
+                onFocus={focusField} onBlur={blurField}
+              />
             </div>
 
             {/* Card: Assessment Settings */}
