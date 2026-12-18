@@ -123,3 +123,25 @@ export const Empty: Story = {
     />
   ),
 };
+export const WithFilters: Story = {
+  name: 'With filter row',
+  render: () => (
+    <DataTable
+      title="Recent Courses"
+      filters={
+        <div className="flex gap-3 border-b border-border px-6 pb-4">
+          <label className="flex flex-col gap-1 text-[12px] font-semibold text-fg-secondary">
+            Status
+            <select className="rounded-lg border border-border-field px-2 py-1.5 text-[13px] text-fg">
+              <option>All</option>
+              <option>Published</option>
+            </select>
+          </label>
+        </div>
+      }
+      columns={COLUMNS.filter((c) => c.key !== 'actions')}
+      rows={COURSES.slice(0, 3)}
+      rowKey={(r) => r.id}
+    />
+  ),
+};

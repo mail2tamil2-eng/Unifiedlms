@@ -4,10 +4,11 @@ One enterprise LMS built from independently developed React modules. Project rul
 Audit, plan and decisions: [`docs/`](docs/), starting with [`docs/DECISIONS.md`](docs/DECISIONS.md) and
 [`docs/MIGRATION_PLAN.md`](docs/MIGRATION_PLAN.md).
 
-**Status:** Phase 3 (shell and platform) done. No modules migrated yet.
+**Status:** Phase 4 done. Migrated modules: **E-Commerce** (`/admin/commerce` for Org Admin, `/store` for Learner).
 
 Demo sign-in: `creator@acme.com` / `creator123` (Course Creator) or `admin@lms.com` / `admin123` (Site Admin).
-The user menu has a **Demo: view as role** control for previewing other roles.
+The user menu has a **Demo: view as role** control for previewing other roles; use it to open E-Commerce
+as **Org Admin** or **Learner**.
 
 ## Stack
 React 19 · React Router 8 (data router) · Vite 8 · TypeScript 6 (strict) · Tailwind CSS 4 · Storybook 10 + a11y ·
@@ -22,7 +23,8 @@ npm run typecheck
 npm run lint
 npm run storybook        # http://localhost:6006
 npm run build-storybook
-npm test                 # unit tests (node:test)
+npm test                 # unit tests (node:test), including the E-Commerce FRD maths check
+npm run check:calc       # E-Commerce pricing / coupon / GST maths only
 npm run test:e2e         # Playwright: sign-in, guards, shell, page a11y (own dev server on :5199)
 npm run test:a11y        # builds Storybook, then axe (WCAG 2.2 AA) on every story
 ```
@@ -47,7 +49,8 @@ rejects duplicate ids and overlapping base paths. Modules never import each othe
 
 The shell guards each module's routes with its `roles` (signed out → `/login`, wrong role → `/`), builds the
 sidebar from `nav` (filtered by role, grouped by `group`), and gives pages `useSession()` for the user, role and
-tenant. Keep a module's existing storage keys; name new ones with `moduleKey(moduleId, name)`.
+tenant. Optional: `Provider` (state shared across the shell), `useNavBadges`, `HeaderAction`, nav `tag`
+(see `src/modules/ecommerce/index.tsx`). Keep a module's existing storage keys; name new ones with `moduleKey(moduleId, name)`.
 
 ### Design tokens
 Colours, shadows and the font are Tailwind 4 theme tokens in `src/design-system/tokens/tokens.css`, so they are

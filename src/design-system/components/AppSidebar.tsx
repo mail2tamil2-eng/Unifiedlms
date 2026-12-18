@@ -10,6 +10,8 @@ export interface NavItem {
   icon: LucideIcon;
   /** Count badge (e.g. drafts). */
   badge?: number;
+  /** Small text tag on the right, e.g. "On hold". */
+  tag?: string;
   disabled?: boolean;
   /** Optional sub-items — renders a collapsible dropdown inside the sidebar. */
   children?: Omit<NavItem, 'children' | 'icon'>[];
@@ -91,6 +93,11 @@ function NavItemRow({
             {!!item.badge && !hasChildren && (
               <span className="mr-0.5 rounded-full bg-primary-soft px-1.5 text-[11px] font-bold text-primary" aria-label={`${item.badge} items`}>
                 {item.badge}
+              </span>
+            )}
+            {item.tag && !hasChildren && (
+              <span className="mr-0.5 whitespace-nowrap rounded-full border border-border bg-surface-muted px-1.5 py-px text-[11px] font-semibold text-fg-secondary">
+                {item.tag}
               </span>
             )}
             {hasChildren && (

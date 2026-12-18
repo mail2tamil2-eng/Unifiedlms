@@ -24,6 +24,8 @@ export interface DataTableProps<T> {
   title?: ReactNode;
   subtitle?: ReactNode;
   toolbar?: ReactNode;
+  /** Filter row rendered between the title row and the table. */
+  filters?: ReactNode;
   footer?: ReactNode;
   sort?: SortState;
   onSortChange?: (sort: SortState) => void;
@@ -41,7 +43,7 @@ export interface DataTableProps<T> {
 
 /** Course-list style table inside a rounded card. */
 export function DataTable<T>({
-  columns, rows, rowKey, title, subtitle, toolbar, footer, sort, onSortChange, selectedKeys, onSelectionChange,
+  columns, rows, rowKey, title, subtitle, toolbar, filters, footer, sort, onSortChange, selectedKeys, onSelectionChange,
   loading, loadingRows = 5, empty, density = 'comfortable', striped, onRowClick, caption,
 }: DataTableProps<T>) {
   const selectable = !!onSelectionChange;
@@ -69,6 +71,7 @@ export function DataTable<T>({
           {toolbar && <div className="flex items-center gap-2">{toolbar}</div>}
         </div>
       )}
+      {filters}
       <div className="overflow-x-auto">
         <table className="w-full border-collapse" aria-busy={loading || undefined}>
           {caption && <caption className="sr-only">{caption}</caption>}

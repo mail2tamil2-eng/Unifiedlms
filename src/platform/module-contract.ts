@@ -1,3 +1,4 @@
+import type { ComponentType, ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import type { RouteObject } from 'react-router';
 import type { Role } from './auth/roles.ts';
@@ -14,6 +15,8 @@ export interface ModuleNavItem {
   icon?: LucideIcon;
   /** Sidebar group title, e.g. "Content" or "Business". Entries without one go in the first group. */
   group?: string;
+  /** Small text tag, e.g. "On hold". */
+  tag?: string;
 }
 
 /**
@@ -31,6 +34,15 @@ export interface ModuleContract {
   /** Routes relative to basePath. */
   routes: RouteObject[];
   nav: readonly ModuleNavItem[];
+  /**
+   * Optional state provider (e.g. a mock store), mounted once around the whole shell so the
+   * module's pages, nav badges and header action share it, and so two modules can share one store.
+   */
+  Provider?: ComponentType<{ children: ReactNode }>;
+  /** Optional hook returning live badge counts by nav item id (e.g. cart items). Called on every render. */
+  useNavBadges?: () => Readonly<Record<string, number | undefined>>;
+  /** Optional control placed in the header for roles that may open the module (e.g. a cart button). */
+  HeaderAction?: ComponentType;
 }
 
 /**

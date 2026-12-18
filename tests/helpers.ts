@@ -25,6 +25,16 @@ export const CREATOR_SESSION = {
   id: 'creator-1', email: 'creator@acme.com', name: 'John Doe', role: 'course_creator', tenantId: 'tenant-1', tenantName: 'Acme Corporation',
 };
 
+/** Starts the tab signed in as the site admin, previewing `role` through the demo "view as" control. */
+export async function asDemoRole(page: Page, role: string) {
+  await page.addInitScript((r) => {
+    if (sessionStorage.getItem('e2e-seeded')) return;
+    sessionStorage.setItem('e2e-seeded', '1');
+    localStorage.setItem('lms_user', JSON.stringify({ id: 'admin-1', email: 'admin@lms.com', name: 'Site Administrator', role: 'site_admin' }));
+    localStorage.setItem('axle.platform.demo-role', JSON.stringify(r));
+  }, role);
+}
+
 /** Starts the tab with a saved session under the existing `lms_user` key (once, so sign-out sticks). */
 export async function withSession(page: Page, user: object) {
   await page.addInitScript((u) => {

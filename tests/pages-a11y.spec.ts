@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { expect, test, type Page } from '@playwright/test';
-import { ADMIN_SESSION, CREATOR_SESSION, withSession } from './helpers.ts';
+import { ADMIN_SESSION, CREATOR_SESSION, asDemoRole, withSession } from './helpers.ts';
 
 const axeSource = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
 
@@ -51,3 +51,17 @@ test('collapsed sidebar has no WCAG 2.2 AA violations', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Expand navigation' })).toBeVisible();
   await expectNoViolations(page);
 });
+
+for (const [role, paths] of [
+  ['tenant_admin', ['/admin/commerce/pricing', '/admin/commerce/coupons', '/admin/commerce/orders', '/admin/commerce/orders/ORD-260001', '/admin/commerce/gst', '/admin/commerce/settings', '/admin/commerce/on-hold/refunds']],
+  ['learner', ['/store/courses', '/store/cart', '/store/orders', '/store/orders/ORD-260001']],
+] as const) {
+  for (const path of paths) {
+    test(`E-Commerce ${path} has no WCAG 2.2 AA violations`, async ({ page }) => {
+      await asDemoRole(page, role);
+      await page.goto(path);
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      await expectNoViolations(page);
+    });
+  }
+}

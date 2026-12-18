@@ -50,7 +50,7 @@ export const SearchBar = forwardRef<HTMLInputElement, SearchBarProps>(function S
           size === 'md' && 'h-10 rounded-xl pl-10 pr-10',
           size === 'lg' && 'h-12 rounded-xl pl-10 pr-10 text-[15px]',
           variant === 'filled'
-            ? 'border border-border-field bg-gray-50 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20'
+            ? 'border border-border-field bg-gray-50 focus:border-primary focus:shadow-focus'
             : 'border border-border-field bg-white focus:border-primary focus:shadow-focus',
         )}
         {...props}

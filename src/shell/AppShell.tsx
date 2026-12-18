@@ -8,7 +8,7 @@ import { useSession } from '@/platform/auth/session-context.ts';
 import type { ModuleContract } from '@/platform/module-contract.ts';
 import { moduleKey, readJSON, writeJSON } from '@/platform/storage.ts';
 import { DemoRoleBanner } from './DemoRoleBanner';
-import { activeNavId, buildNav } from './nav.ts';
+import { activeNavId, buildNav, navId } from './nav.ts';
 
 const COLLAPSED_KEY = moduleKey('shell', 'sidebar-collapsed');
 
@@ -27,14 +27,27 @@ export function AppShell({ modules }: { modules: readonly ModuleContract[] }) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [collapsed, setCollapsed] = useState(initialCollapsed);
+  // Called for every registered module, every render (the module list never changes), so hook order is stable.
+  const badges = new Map<string, number | undefined>();
+  for (const m of modules) {
+    const counts = m.useNavBadges?.() ?? {};
+    for (const [itemId, count] of Object.entries(counts)) badges.set(navId(m.id, itemId), count);
+  }
 
   if (!user || !role) return null; // RequireAccess above guarantees a session
+  const headerActions = modules.filter((m) => m.HeaderAction && m.roles.includes(role));
 
   const nav = buildNav(modules, role);
   const paths = new Map(nav.flatMap((g) => g.items.map((i) => [i.id, i.path] as const)));
   const groups: NavGroup[] = nav.map((g) => ({
     title: g.title,
-    items: g.items.map((i) => ({ id: i.id, label: i.label, icon: i.id === 'home' ? Home : (i.icon ?? LayoutGrid) })),
+    items: g.items.map((i) => ({
+      id: i.id,
+      label: i.label,
+      icon: i.id === 'home' ? Home : (i.icon ?? LayoutGrid),
+      badge: badges.get(i.id) || undefined,
+      tag: i.tag,
+    })),
   }));
 
   const toggleCollapsed = () => {
@@ -101,6 +114,7 @@ export function AppShell({ modules }: { modules: readonly ModuleContract[] }) {
           showSearch={false}
           showNotifications={false}
           renderUserMenu={(trigger) => <DropdownMenu trigger={trigger} items={menu} modal={false} />}
+          actions={headerActions.map(({ id, HeaderAction }) => HeaderAction && <HeaderAction key={id} />)}
         />
         {demoRole && <DemoRoleBanner role={demoRole} accountRole={user.role} onReset={() => setDemoRole(null)} icon={<Eye aria-hidden className="size-4" />} />}
         <main id="main" tabIndex={-1} className="flex-1 overflow-y-auto px-8 py-6 focus:outline-none">

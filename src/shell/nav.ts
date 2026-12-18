@@ -6,12 +6,16 @@ export interface ShellNavItem {
   label: string;
   path: string;
   icon?: ModuleNavItem['icon'];
+  tag?: string;
 }
 
 export interface ShellNavGroup {
   title?: string;
   items: ShellNavItem[];
 }
+
+/** Shell-wide id of a module's nav entry. */
+export const navId = (moduleId: string, itemId: string) => `${moduleId}:${itemId}`;
 
 export const HOME_NAV: ShellNavItem = { id: 'home', label: 'Home', path: '/' };
 
@@ -23,7 +27,7 @@ export function buildNav(modules: readonly ModuleContract[], role: Role): ShellN
     for (const item of m.nav) {
       if (item.roles && !item.roles.includes(role)) continue;
       const list = groups.get(item.group) ?? [];
-      list.push({ id: `${m.id}:${item.id}`, label: item.label, path: item.path, icon: item.icon });
+      list.push({ id: navId(m.id, item.id), label: item.label, path: item.path, icon: item.icon, tag: item.tag });
       groups.set(item.group, list);
     }
   }

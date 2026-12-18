@@ -74,3 +74,16 @@ export const WithSubNav: Story = { args: { activeId: 'courses-drafts' } };
 export const Collapsed: Story = { args: { collapsed: true } };
 export const SiteAdminGrouped: Story = { args: { groups: ADMIN, activeId: 'courses' } };
 export const SiteAdminCollapsed: Story = { args: { groups: ADMIN, activeId: 'courses', collapsed: true } };
+export const WithBadgeAndTags: Story = {
+  name: 'Badge and "On hold" tags',
+  args: {
+    activeId: 'cart',
+    groups: [
+      { title: 'Learning', items: [
+        { id: 'browse', label: 'Browse Courses', icon: BookOpen },
+        { id: 'cart', label: 'My Cart', icon: ShoppingCart, badge: 2 },
+      ] },
+      { title: 'Awaiting PM confirmation', items: [{ id: 'refunds', label: 'My Refunds', icon: TicketPercent, tag: 'On hold' }] },
+    ],
+  },
+};

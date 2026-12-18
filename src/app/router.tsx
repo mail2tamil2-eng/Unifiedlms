@@ -5,6 +5,7 @@ import { validateModules, type ModuleContract } from '@/platform/module-contract
 import { AppShell } from '@/shell/AppShell';
 import { HomePage } from '@/shell/HomePage';
 import { LoginPage } from '@/shell/LoginPage';
+import { ModuleProviders } from '@/shell/ModuleProviders';
 import { NotFoundPage, RouteErrorPage } from './ErrorPages';
 
 /**
@@ -21,7 +22,11 @@ export function buildRoutes(registered: readonly ModuleContract[]): RouteObject[
       errorElement: <RouteErrorPage />,
       children: [
         {
-          element: <AppShell modules={registered} />,
+          element: (
+            <ModuleProviders modules={registered}>
+              <AppShell modules={registered} />
+            </ModuleProviders>
+          ),
           children: [
             {
               // Errors inside a page render within the shell, so navigation stays available.
