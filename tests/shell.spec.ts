@@ -1,0 +1,90 @@
+import { expect, test } from '@playwright/test';
+import { ADMIN_SESSION, CREATOR_SESSION, signIn, trackErrors, withSession } from './helpers.ts';
+
+/** Every account from the source AuthContext (MOCK_USERS), unchanged. */
+const ACCOUNTS = [
+  { role: 'Site Admin', email: 'admin@lms.com', password: 'admin123', name: 'Site Administrator', tenant: null },
+  { role: 'Course Creator', email: 'creator@acme.com', password: 'creator123', name: 'John Doe', tenant: 'Acme Corporation' },
+  { role: 'Course Creator', email: 'creator@techco.com', password: 'creator123', name: 'Jane Smith', tenant: 'TechCo Industries' },
+] as const;
+
+for (const a of ACCOUNTS) {
+  test(`${a.email} signs in and lands on the role home`, async ({ page }) => {
+    const errors = trackErrors(page);
+    await page.goto('/');
+    await expect(page).toHaveURL('/login');
+    await signIn(page, a.role, a.email, a.password);
+    await expect(page).toHaveURL('/');
+    await expect(page.getByRole('heading', { level: 1, name: `Welcome, ${a.name}` })).toBeVisible();
+    const header = page.getByRole('banner');
+    await expect(header.getByText(a.name, { exact: true })).toBeVisible();
+    await expect(header.getByText(a.role, { exact: true })).toBeVisible();
+    if (a.tenant) await expect(page.getByText(`${a.role} · ${a.tenant}`)).toBeVisible();
+    errors.expectNone();
+  });
+}
+
+test('wrong password or wrong role is rejected with the source error text', async ({ page }) => {
+  await page.goto('/login');
+  await signIn(page, 'Site Admin', 'admin@lms.com', 'wrong');
+  await expect(page.getByRole('alert')).toHaveText('Invalid email or password');
+  await signIn(page, 'Course Creator', 'admin@lms.com', 'admin123');
+  await expect(page.getByRole('alert')).toHaveText('Invalid email or password');
+  await expect(page).toHaveURL('/login');
+});
+
+test('a deep link survives sign-in', async ({ page }) => {
+  await page.goto('/e2e-fixture?tab=2');
+  await expect(page).toHaveURL('/login');
+  await signIn(page, 'Site Admin', 'admin@lms.com', 'admin123');
+  await expect(page).toHaveURL('/e2e-fixture?tab=2');
+  await expect(page.getByRole('heading', { name: 'Site admin only' })).toBeVisible();
+});
+
+test('a role that may not open a module is redirected to its home', async ({ page }) => {
+  await withSession(page, CREATOR_SESSION);
+  await page.goto('/e2e-fixture');
+  await expect(page).toHaveURL('/');
+  await expect(page.getByRole('heading', { level: 1, name: 'Welcome, John Doe' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Guard fixture' })).toHaveCount(0);
+});
+
+test('the sidebar shows allowed modules, navigates and marks the current page', async ({ page }) => {
+  await withSession(page, ADMIN_SESSION);
+  await page.goto('/');
+  const nav = page.getByRole('complementary', { name: 'Main navigation' });
+  await nav.getByRole('button', { name: 'Guard fixture' }).click();
+  await expect(page).toHaveURL('/e2e-fixture');
+  await expect(nav.getByRole('button', { name: 'Guard fixture' })).toHaveAttribute('aria-current', 'page');
+});
+
+test('a saved session survives reload; sign out returns to login and locks the app', async ({ page }) => {
+  await withSession(page, ADMIN_SESSION);
+  await page.goto('/');
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1, name: 'Welcome, Site Administrator' })).toBeVisible();
+  await page.getByRole('button', { name: /Site Administrator/ }).click();
+  await page.getByRole('menuitem', { name: 'Sign out' }).click();
+  await expect(page).toHaveURL('/login');
+  await page.goto('/');
+  await expect(page).toHaveURL('/login');
+});
+
+test('demo "view as" switches role, guards follow it, and can be reset', async ({ page }) => {
+  await withSession(page, ADMIN_SESSION);
+  await page.goto('/e2e-fixture');
+  await page.getByRole('button', { name: /Site Administrator/ }).click();
+  await page.getByRole('menuitemcheckbox', { name: 'Learner' }).click();
+  await expect(page).toHaveURL('/'); // learners may not open the fixture module
+  await expect(page.getByRole('banner').getByText('Learner', { exact: true })).toBeVisible();
+  await expect(page.getByRole('status')).toContainText('viewing as Learner');
+  await page.getByRole('button', { name: 'Back to Site Admin' }).click();
+  await expect(page.getByRole('banner').getByText('Site Admin', { exact: true })).toBeVisible();
+  await expect(page.getByRole('status')).toHaveCount(0);
+});
+
+test('an invalid saved session is cleared and shows login', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('lms_user', '{broken'));
+  await page.goto('/');
+  await expect(page).toHaveURL('/login');
+});

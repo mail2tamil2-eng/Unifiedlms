@@ -1,19 +1,39 @@
 import { createBrowserRouter, type RouteObject } from 'react-router';
 import { modules } from '@/modules';
+import { RequireAccess } from '@/platform/auth/guards';
 import { validateModules, type ModuleContract } from '@/platform/module-contract';
+import { AppShell } from '@/shell/AppShell';
+import { HomePage } from '@/shell/HomePage';
+import { LoginPage } from '@/shell/LoginPage';
 import { NotFoundPage, RouteErrorPage } from './ErrorPages';
-import { ScaffoldHome } from './ScaffoldHome';
 
+/**
+ * /login is public. Everything else needs a session and renders inside the AppShell;
+ * each module's routes are guarded by the roles in its contract.
+ */
 export function buildRoutes(registered: readonly ModuleContract[]): RouteObject[] {
   validateModules(registered);
   return [
+    { path: '/login', element: <LoginPage />, errorElement: <RouteErrorPage /> },
     {
       path: '/',
+      element: <RequireAccess />,
       errorElement: <RouteErrorPage />,
       children: [
-        { index: true, element: <ScaffoldHome modules={registered} /> },
-        ...registered.map((m) => ({ path: m.basePath, children: m.routes })),
-        { path: '*', element: <NotFoundPage /> },
+        {
+          element: <AppShell modules={registered} />,
+          children: [
+            {
+              // Errors inside a page render within the shell, so navigation stays available.
+              errorElement: <RouteErrorPage />,
+              children: [
+                { index: true, element: <HomePage modules={registered} /> },
+                ...registered.map((m) => ({ path: m.basePath, element: <RequireAccess roles={m.roles} />, children: m.routes })),
+                { path: '*', element: <NotFoundPage /> },
+              ],
+            },
+          ],
+        },
       ],
     },
   ];

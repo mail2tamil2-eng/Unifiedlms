@@ -1,0 +1,41 @@
+import type { Role } from '../platform/auth/roles.ts';
+import type { ModuleContract, ModuleNavItem } from '../platform/module-contract.ts';
+
+export interface ShellNavItem {
+  id: string;
+  label: string;
+  path: string;
+  icon?: ModuleNavItem['icon'];
+}
+
+export interface ShellNavGroup {
+  title?: string;
+  items: ShellNavItem[];
+}
+
+export const HOME_NAV: ShellNavItem = { id: 'home', label: 'Home', path: '/' };
+
+/** Sidebar entries for a role: Home first, then each module's entries the role may see, grouped by `group`. */
+export function buildNav(modules: readonly ModuleContract[], role: Role): ShellNavGroup[] {
+  const groups = new Map<string | undefined, ShellNavItem[]>([[undefined, [HOME_NAV]]]);
+  for (const m of modules) {
+    if (!m.roles.includes(role)) continue;
+    for (const item of m.nav) {
+      if (item.roles && !item.roles.includes(role)) continue;
+      const list = groups.get(item.group) ?? [];
+      list.push({ id: `${m.id}:${item.id}`, label: item.label, path: item.path, icon: item.icon });
+      groups.set(item.group, list);
+    }
+  }
+  return [...groups].map(([title, items]) => ({ title, items }));
+}
+
+/** The entry to highlight: the longest path that is the current path or a parent of it. */
+export function activeNavId(groups: readonly ShellNavGroup[], pathname: string): string | undefined {
+  let best: ShellNavItem | undefined;
+  for (const item of groups.flatMap((g) => g.items)) {
+    const match = item.path === '/' ? pathname === '/' : pathname === item.path || pathname.startsWith(`${item.path}/`);
+    if (match && (!best || item.path.length > best.path.length)) best = item;
+  }
+  return best?.id;
+}

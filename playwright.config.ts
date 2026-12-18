@@ -16,8 +16,9 @@ export default defineConfig({
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
     command: `npx vite --host 127.0.0.1 --port ${PORT} --strictPort`,
+    env: { VITE_E2E_FIXTURES: '1' },
     url: `http://127.0.0.1:${PORT}`,
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: false, // the server must run with the test fixture enabled
     timeout: 60_000,
   },
 });

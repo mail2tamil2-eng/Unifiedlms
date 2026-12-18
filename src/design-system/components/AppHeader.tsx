@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 import { Bell, ChevronDown } from 'lucide-react';
 import { cn } from '../utils/cn';
 import { Avatar } from './Avatar';
@@ -15,6 +15,10 @@ export interface AppHeaderProps {
   showSearch?: boolean;
   onNotificationsClick?: () => void;
   onUserMenuClick?: () => void;
+  /** Wrap the user button in a menu, e.g. `(trigger) => <DropdownMenu trigger={trigger} items={…} />`. */
+  renderUserMenu?: (trigger: ReactElement) => ReactNode;
+  /** Hide the bell until notifications exist. */
+  showNotifications?: boolean;
   /** Extra controls placed before the bell. */
   actions?: ReactNode;
   className?: string;
@@ -23,7 +27,7 @@ export interface AppHeaderProps {
 /** 80px top bar: search left, actions + notifications + user menu right. Position it yourself (the app fixes it next to the sidebar). */
 export function AppHeader({
   userName, userRole = 'Course Creator', notificationCount = 0, searchPlaceholder = 'Search here…', onSearch, showSearch = true,
-  onNotificationsClick, onUserMenuClick, actions, className,
+  onNotificationsClick, onUserMenuClick, renderUserMenu, showNotifications = true, actions, className,
 }: AppHeaderProps) {
   return (
     <header className={cn('flex h-20 items-center border-b border-gray-100 bg-white shadow-sm', className)}>
@@ -35,6 +39,7 @@ export function AppHeader({
       <div className="flex-1" />
       <div className="flex items-center gap-3 pr-6">
         {actions}
+        {showNotifications && (
         <button
           type="button"
           onClick={onNotificationsClick}
@@ -44,6 +49,8 @@ export function AppHeader({
           <Bell className="size-5 text-gray-500" />
           {notificationCount > 0 && <span aria-hidden className="absolute right-1.5 top-1.5 size-2 rounded-full border-2 border-white bg-orange-500" />}
         </button>
+        )}
+        {(renderUserMenu ?? ((trigger: ReactElement) => trigger))(
         <button
           type="button"
           onClick={onUserMenuClick}
@@ -56,7 +63,8 @@ export function AppHeader({
             <span className="block text-sm leading-none text-gray-500">{userRole}</span>
           </span>
           <ChevronDown className="size-3.5 shrink-0 text-gray-500" />
-        </button>
+        </button>,
+        )}
       </div>
     </header>
   );

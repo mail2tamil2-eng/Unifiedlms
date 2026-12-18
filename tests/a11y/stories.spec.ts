@@ -16,6 +16,7 @@ test('the Storybook index has stories', () => {
 
 for (const story of stories) {
   test(`${story.title} › ${story.name}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' }); // check the settled state, not an entrance animation
     await page.goto(`/iframe.html?id=${story.id}&viewMode=story`);
     // Stories that render only a portal (open modals) leave #storybook-root empty.
     await page.waitForFunction(

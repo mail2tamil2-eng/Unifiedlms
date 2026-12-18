@@ -1,3 +1,4 @@
+import type { LucideIcon } from 'lucide-react';
 import type { RouteObject } from 'react-router';
 import type { Role } from './auth/roles.ts';
 
@@ -9,6 +10,10 @@ export interface ModuleNavItem {
   path: string;
   /** Roles that see this entry. Omitted means every role the module allows. */
   roles?: readonly Role[];
+  /** Sidebar icon (a lucide-react icon). */
+  icon?: LucideIcon;
+  /** Sidebar group title, e.g. "Content" or "Business". Entries without one go in the first group. */
+  group?: string;
 }
 
 /**

@@ -1,0 +1,113 @@
+import { useState } from 'react';
+import { Outlet, useLocation, useNavigate } from 'react-router';
+import { Eye, Home, LayoutGrid, LogOut } from 'lucide-react';
+import logo from '@/assets/brand/axle-korp-logo.jpg';
+import { AppHeader, AppSidebar, AppToaster, DropdownMenu, type MenuEntry, type NavGroup } from '@/design-system';
+import { ROLES, ROLE_LABELS } from '@/platform/auth/roles.ts';
+import { useSession } from '@/platform/auth/session-context.ts';
+import type { ModuleContract } from '@/platform/module-contract.ts';
+import { moduleKey, readJSON, writeJSON } from '@/platform/storage.ts';
+import { DemoRoleBanner } from './DemoRoleBanner';
+import { activeNavId, buildNav } from './nav.ts';
+
+const COLLAPSED_KEY = moduleKey('shell', 'sidebar-collapsed');
+
+function initialCollapsed(): boolean {
+  const saved = readJSON<unknown>(COLLAPSED_KEY, null);
+  if (typeof saved === 'boolean') return saved;
+  return typeof window !== 'undefined' && window.matchMedia('(max-width: 1023px)').matches;
+}
+
+/**
+ * The frame every module renders in: white SaaS sidebar (D-11, D-14), header with the user menu,
+ * the demo "view as" control, and the page outlet.
+ */
+export function AppShell({ modules }: { modules: readonly ModuleContract[] }) {
+  const { user, role, demoRole, logout, setDemoRole } = useSession();
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const [collapsed, setCollapsed] = useState(initialCollapsed);
+
+  if (!user || !role) return null; // RequireAccess above guarantees a session
+
+  const nav = buildNav(modules, role);
+  const paths = new Map(nav.flatMap((g) => g.items.map((i) => [i.id, i.path] as const)));
+  const groups: NavGroup[] = nav.map((g) => ({
+    title: g.title,
+    items: g.items.map((i) => ({ id: i.id, label: i.label, icon: i.id === 'home' ? Home : (i.icon ?? LayoutGrid) })),
+  }));
+
+  const toggleCollapsed = () => {
+    setCollapsed((c) => {
+      writeJSON(COLLAPSED_KEY, !c);
+      return !c;
+    });
+  };
+
+  const menu: MenuEntry[] = [
+    { type: 'label', label: 'Demo: view as role' },
+    ...ROLES.map<MenuEntry>((r) => ({
+      type: 'checkbox',
+      label: r === user.role ? `${ROLE_LABELS[r]} (your role)` : ROLE_LABELS[r],
+      checked: role === r,
+      onCheckedChange: () => setDemoRole(r),
+    })),
+    { type: 'separator' },
+    {
+      label: 'Sign out',
+      icon: <LogOut aria-hidden />,
+      onSelect: () => {
+        logout();
+        navigate('/login', { replace: true });
+      },
+    },
+  ];
+
+  return (
+    <div className="flex h-full bg-surface-page">
+      <a
+        href="#main"
+        className="sr-only z-50 rounded-lg bg-white px-3 py-2 font-semibold text-primary-strong shadow-raised focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
+      >
+        Skip to main content
+      </a>
+      <AppSidebar
+        className="shrink-0"
+        groups={groups}
+        activeId={activeNavId(nav, pathname) ?? ''}
+        onNavigate={(id) => {
+          const path = paths.get(id);
+          if (path) navigate(path);
+        }}
+        collapsed={collapsed}
+        onToggleCollapsed={toggleCollapsed}
+        logo={<img src={logo} alt="Axle KORP" className="h-9 w-auto max-w-[160px] object-contain" />}
+        logoMark={
+          <span className="block size-9 overflow-hidden rounded-lg">
+            <img src={logo} alt="Axle KORP" className="size-full object-cover object-left" />
+          </span>
+        }
+        footer={
+          <>
+            Powered by <b className="font-semibold">NOVACTECH</b>
+          </>
+        }
+        footerCollapsed={<b>NT</b>}
+      />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <AppHeader
+          userName={user.name}
+          userRole={ROLE_LABELS[role]}
+          showSearch={false}
+          showNotifications={false}
+          renderUserMenu={(trigger) => <DropdownMenu trigger={trigger} items={menu} modal={false} />}
+        />
+        {demoRole && <DemoRoleBanner role={demoRole} accountRole={user.role} onReset={() => setDemoRole(null)} icon={<Eye aria-hidden className="size-4" />} />}
+        <main id="main" tabIndex={-1} className="flex-1 overflow-y-auto px-8 py-6 focus:outline-none">
+          <Outlet />
+        </main>
+      </div>
+      <AppToaster />
+    </div>
+  );
+}
