@@ -744,7 +744,7 @@ export function AICreateCoursePage() {
                   <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#374151', marginBottom: 6 }}>Duration</label>
                   <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                     <input
-                      type="number" min="10" max="60" placeholder="10"
+                      type="number" aria-label="Duration in minutes" min="10" max="60" placeholder="10"
                       value={duration} onChange={e => setDuration(e.target.value)}
                       style={{ flex: 1, border: '1px solid #D1D5DB', borderRadius: 8, padding: '9px 12px', fontSize: 13, outline: 'none', fontFamily: 'inherit' }}
                       onFocus={e => { e.currentTarget.style.borderColor = P; }}
@@ -891,7 +891,7 @@ export function AICreateCoursePage() {
                   {addQuiz && (
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginRight: 12 }}>
                       <span style={{ fontSize: 12, color: '#6B7280' }}>Questions</span>
-                      <input type="number" min="1" max="50" value={addQuizQuestions}
+                      <input type="number" aria-label="Quiz questions" min="1" max="50" value={addQuizQuestions}
                         onChange={e => setAddQuizQuestions(Math.max(1, Math.min(50, Number(e.target.value))))}
                         style={{ width: 52, border: '1px solid #D1D5DB', borderRadius: 6, padding: '4px 8px', fontSize: 13, outline: 'none', fontFamily: 'inherit', textAlign: 'center' }}
                         onFocus={e => { e.currentTarget.style.borderColor = P; }}
@@ -905,7 +905,7 @@ export function AICreateCoursePage() {
                   {knowledgeCheck && (
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginRight: 12 }}>
                       <span style={{ fontSize: 12, color: '#6B7280' }}>Questions</span>
-                      <input type="number" min="1" max="20" value={knowledgeCheckQuestions}
+                      <input type="number" aria-label="Knowledge check questions" min="1" max="20" value={knowledgeCheckQuestions}
                         onChange={e => setKnowledgeCheckQuestions(Math.max(1, Math.min(20, Number(e.target.value))))}
                         style={{ width: 52, border: '1px solid #D1D5DB', borderRadius: 6, padding: '4px 8px', fontSize: 13, outline: 'none', fontFamily: 'inherit', textAlign: 'center' }}
                         onFocus={e => { e.currentTarget.style.borderColor = P; }}
@@ -1268,10 +1268,10 @@ export function AICreateCoursePage() {
                                 { val: true,  label: 'AI Generate',  sub: 'AI creates suitable background music' },
                                 { val: false, label: 'Upload Audio',  sub: 'Upload your own MP3 / WAV file' },
                               ] as { val: boolean; label: string; sub: string }[]).map(opt => (
-                                <button key={String(opt.val)} type="button" onClick={() => setBgMusicAi(opt.val)}
+                                <button key={String(opt.val)} type="button" aria-pressed={bgMusicAi === opt.val} onClick={() => setBgMusicAi(opt.val)}
                                   style={{ flex: 1, padding: '10px 12px', borderRadius: 9, border: `1.5px solid ${bgMusicAi === opt.val ? P : '#E5E7EB'}`, background: bgMusicAi === opt.val ? PL : '#F9FAFB', cursor: 'pointer', textAlign: 'left', transition: 'all 0.13s' }}>
                                   <p style={{ fontSize: 13, fontWeight: 600, color: bgMusicAi === opt.val ? P : '#111827', margin: 0 }}>{opt.label}</p>
-                                  <p style={{ fontSize: 12, color: '#6B7280', margin: '2px 0 0' }}>{opt.sub}</p>
+                                  <p style={{ fontSize: 12, color: '#4B5563', margin: '2px 0 0' }}>{opt.sub}</p>
                                 </button>
                               ))}
                             </div>
@@ -1291,10 +1291,10 @@ export function AICreateCoursePage() {
                                   <p style={{ fontSize: 13, fontWeight: 500, color: '#374151', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                                     {backgroundMusicFile || 'Upload audio file'}
                                   </p>
-                                  <p style={{ fontSize: 12, color: '#6B7280', margin: '2px 0 0' }}>MP3 or WAV · max 10 MB</p>
+                                  <p style={{ fontSize: 12, color: '#4B5563', margin: '2px 0 0' }}>MP3 or WAV · max 10 MB</p>
                                 </div>
                                 {backgroundMusicFile && (
-                                  <button type="button" onClick={e => { e.preventDefault(); setBackgroundMusicFile(''); }}
+                                  <button type="button" aria-label="Remove music file" onClick={e => { e.preventDefault(); setBackgroundMusicFile(''); }}
                                     style={{ width: 24, height: 24, borderRadius: 5, border: 'none', background: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                                     <X size={13} style={{ color: '#6B7280' }} />
                                   </button>
@@ -1399,7 +1399,7 @@ export function AICreateCoursePage() {
                           <p style={{ fontSize: 13, color: '#6B7280', margin: '2px 0 0' }}>Time before auto-advancing to next slide (0 = manual)</p>
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                          <input type="number" min="0" max="300" value={slideDuration}
+                          <input type="number" aria-label="Slide duration in seconds" min="0" max="300" value={slideDuration}
                             onChange={e => setSlideDuration(Math.max(0, Math.min(300, Number(e.target.value))))}
                             style={{ width: 64, border: '1px solid #D1D5DB', borderRadius: 7, padding: '7px 10px', fontSize: 13, outline: 'none', textAlign: 'center', fontFamily: 'inherit' }}
                             onFocus={e => { e.currentTarget.style.borderColor = '#1565F0'; }}
@@ -1441,7 +1441,7 @@ export function AICreateCoursePage() {
                                     <span style={{ fontSize: 13, color: '#6B7280' }}>Minimum pass score</span>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginLeft: 'auto' }}>
                                       <input
-                                        type="number" min="1" max="100"
+                                        type="number" aria-label="Minimum pass score (%)" min="1" max="100"
                                         value={quizPassPct}
                                         onChange={e => setQuizPassPct(Math.max(1, Math.min(100, Number(e.target.value))))}
                                         onClick={e => e.stopPropagation()}
@@ -1474,7 +1474,7 @@ export function AICreateCoursePage() {
                                     <span style={{ fontSize: 13, color: '#6B7280' }}>Minimum slides viewed</span>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginLeft: 'auto' }}>
                                       <input
-                                        type="number" min="1" max="100"
+                                        type="number" aria-label="Minimum slides viewed (%)" min="1" max="100"
                                         value={slideViewPct}
                                         onChange={e => setSlideViewPct(Math.max(1, Math.min(100, Number(e.target.value))))}
                                         onClick={e => e.stopPropagation()}
@@ -1922,7 +1922,7 @@ export function AICreateCoursePage() {
                               <div style={{ padding: '0 10px 10px', display: 'flex', alignItems: 'center', gap: 10 }}>
                                 <span style={{ fontSize: 12, color: '#6B7280' }}>Minimum pass score</span>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginLeft: 'auto' }}>
-                                  <input type="number" min="1" max="100" value={quizPassPct}
+                                  <input type="number" aria-label="Minimum pass score (%)" min="1" max="100" value={quizPassPct}
                                     onChange={e => setQuizPassPct(Math.max(1, Math.min(100, Number(e.target.value))))}
                                     onClick={e => e.stopPropagation()}
                                     style={{ width: 52, border: '1px solid #93C5FD', borderRadius: 6, padding: '4px 8px', fontSize: 13, outline: 'none', fontFamily: 'inherit', textAlign: 'center', background: '#fff', color: '#1565F0', fontWeight: 600 }}
@@ -1953,7 +1953,7 @@ export function AICreateCoursePage() {
                               <div style={{ padding: '0 10px 10px', display: 'flex', alignItems: 'center', gap: 10 }}>
                                 <span style={{ fontSize: 12, color: '#6B7280' }}>Minimum slides viewed</span>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginLeft: 'auto' }}>
-                                  <input type="number" min="1" max="100" value={slideViewPct}
+                                  <input type="number" aria-label="Minimum slides viewed (%)" min="1" max="100" value={slideViewPct}
                                     onChange={e => setSlideViewPct(Math.max(1, Math.min(100, Number(e.target.value))))}
                                     onClick={e => e.stopPropagation()}
                                     style={{ width: 52, border: '1px solid #93C5FD', borderRadius: 6, padding: '4px 8px', fontSize: 13, outline: 'none', fontFamily: 'inherit', textAlign: 'center', background: '#fff', color: '#1565F0', fontWeight: 600 }}
@@ -2006,7 +2006,7 @@ export function AICreateCoursePage() {
                       <p style={{ fontSize: 13, color: '#6B7280', margin: '2px 0 0' }}>Auto-advance (0 = manual)</p>
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                      <input type="number" min="0" max="300" value={slideDuration}
+                      <input type="number" aria-label="Slide duration in seconds" min="0" max="300" value={slideDuration}
                         onChange={e => setSlideDuration(Math.max(0, Math.min(300, Number(e.target.value))))}
                         style={{ width: 60, border: '1px solid #D1D5DB', borderRadius: 7, padding: '7px 10px', fontSize: 13, outline: 'none', textAlign: 'center', fontFamily: 'inherit' }}
                         onFocus={e => { e.currentTarget.style.borderColor = '#1565F0'; }}
@@ -2087,7 +2087,7 @@ export function AICreateCoursePage() {
                               <p style={{ fontSize: 13, color: '#6B7280', margin: '1px 0 0' }}>MP3 or WAV, max 10 MB</p>
                             </div>
                             {backgroundMusicFile && (
-                              <button type="button" onClick={e => { e.preventDefault(); setBackgroundMusicFile(''); }}
+                              <button type="button" aria-label="Remove music file" onClick={e => { e.preventDefault(); setBackgroundMusicFile(''); }}
                                 style={{ width: 22, height: 22, borderRadius: 5, border: 'none', background: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                                 <X size={12} style={{ color: '#6B7280' }} />
                               </button>

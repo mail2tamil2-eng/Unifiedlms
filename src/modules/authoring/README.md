@@ -2,8 +2,8 @@
 
 Migrated in Phase 7a from the `Content-creation` repository (`Downloads/Content Authoring tool/Ai Scorm Generation`,
 commit `e8a7968`) as it is (D-20, D-22). Course Creators build AI-generated SCORM courses, keep them in My Courses,
-publish them to mock LMS tenants and translate published courses. Phase 7b adds the code.zip-only editor
-features on top (D-20).
+publish them to mock LMS tenants and translate published courses. Phase 7b added the code.zip-only editor
+features on top (D-20, D-23, D-24).
 
 | Page | Path | Notes |
 |---|---|---|
@@ -44,6 +44,8 @@ generation, translation and publishing are the source's simulations.
   text, and a custom background colour. The uploaded logo now appears on slides (it did not in the source), and
   slide buttons choose readable text on any brand colour.
 - **Section tools from code.zip** (Phase 7b, D-24): Duplicate section and Regenerate outline in the section menu.
+- **Background music and slide duration** were listed as code.zip extras but already exist here (D-24 7b.5); the
+  Player Settings card's inputs are now labelled.
 - **Loading:** the editor and the translation page load on first use (bundle size, F-07).
 - **Dependency:** `motion` (12.23.24, exact) for the source's entrance and modal animations.
 - **Imports:** the source's `components/saas` imports are the shared `@/design-system`.

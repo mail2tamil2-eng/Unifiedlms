@@ -190,6 +190,21 @@ test.describe('Content Authoring — create and edit', () => {
     errors.expectNone();
   });
 
+  test('background music upload and slide duration (already in Content-creation; D-24 7b.5) are kept with the draft', async ({ page }) => {
+    await openForm(page);
+    await page.getByRole('button', { name: /^Player Settings/ }).click();
+    await page.getByRole('switch', { name: 'Background Music' }).click();
+    await page.getByRole('button', { name: /^Upload Audio/ }).click();
+    await page.locator('input[type=file][accept*="audio"], input[type=file][accept*=".mp3"]').first().setInputFiles({ name: 'calm.mp3', mimeType: 'audio/mpeg', buffer: Buffer.from('ID3') });
+    await expect(page.getByText('calm.mp3')).toBeVisible();
+    await page.getByRole('spinbutton', { name: 'Slide duration in seconds' }).fill('12');
+    expect(await axeViolations(page)).toEqual([]);
+    await generate(page, 'Music course');
+    await page.getByRole('button', { name: 'Save Draft' }).click();
+    const saved = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!).find((c: { name: string }) => c.name === 'Music course').draftDocument, COURSES);
+    expect(saved).toMatchObject({ backgroundMusic: true, bgMusicAi: false, backgroundMusicFile: 'calm.mp3', slideDuration: 12 });
+  });
+
   test('Edit on a course without saved editor content opens the form with its name', async ({ page }) => {
     await withSession(page, CREATOR_SESSION);
     await page.goto('/authoring/courses');
