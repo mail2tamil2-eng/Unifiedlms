@@ -1,0 +1,119 @@
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { expect, test, type Page } from '@playwright/test';
+import { asDemoRole, trackErrors } from './helpers.ts';
+
+const axeSource = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
+
+async function axeViolations(page: Page) {
+  await page.evaluate(() => document.fonts.ready);
+  await page.addScriptTag({ content: axeSource });
+  const result = await page.evaluate(async () => {
+    // @ts-expect-error injected above
+    return window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } });
+  });
+  return result.violations.map((v: { id: string; nodes: { target: string[] }[] }) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
+}
+
+test.describe('Learner: My Surveys', () => {
+  test.beforeEach(async ({ page }) => asDemoRole(page, 'learner'));
+
+  test('lists the assigned surveys with counts and filters', async ({ page }) => {
+    const errors = trackErrors(page);
+    await page.goto('/surveys');
+    await expect(page.getByRole('heading', { name: 'My Surveys', level: 1 })).toBeVisible();
+    const list = page.getByRole('list', { name: 'Surveys' });
+    await expect(list.getByRole('listitem')).toHaveCount(6);
+    await page.getByRole('button', { name: 'Completed', exact: true }).click();
+    await expect(list.getByRole('listitem')).toHaveCount(1);
+    await expect(page.getByRole('link', { name: 'View My Response: Post-Training Feedback' })).toBeVisible();
+    await page.getByRole('button', { name: 'All', exact: true }).click();
+    await page.getByRole('searchbox', { name: 'Search surveys' }).fill('zzz');
+    await expect(page.getByText('No results found')).toBeVisible();
+    await page.getByRole('button', { name: 'Clear filters' }).click();
+    await expect(list.getByRole('listitem')).toHaveCount(6);
+    errors.expectNone();
+  });
+
+  test('take: required check, draft, submit, then view the response', async ({ page }) => {
+    const errors = trackErrors(page);
+    await page.goto('/surveys');
+    await page.getByRole('link', { name: 'Start Survey: Workplace Wellbeing Pulse' }).click();
+    await expect(page).toHaveURL(/\/surveys\/6\/take$/);
+
+    await page.getByRole('button', { name: 'Submit Survey' }).click();
+    await expect(page.getByText('Please answer all required questions (5 remaining)')).toBeVisible();
+    await expect(page.getByRole('alert').filter({ hasText: 'This question is required' })).toHaveCount(5);
+
+    await page.getByRole('radio', { name: 'Design' }).check();
+    await page.getByRole('button', { name: 'Save Draft' }).click();
+    await expect(page.getByText('Progress saved as draft')).toBeVisible();
+    await page.goto('/surveys');
+    await expect(page.getByRole('link', { name: 'Continue Survey: Workplace Wellbeing Pulse' })).toBeVisible();
+    await page.getByRole('link', { name: 'Continue Survey: Workplace Wellbeing Pulse' }).click();
+    await expect(page.getByRole('radio', { name: 'Design' })).toBeChecked();
+
+    await page.getByRole('checkbox', { name: 'React' }).check();
+    await page.getByRole('radio', { name: '4 of 5' }).focus();
+    await page.keyboard.press('Space');
+    await expect(page.getByRole('radio', { name: '4 of 5' })).toBeChecked();
+    await page.getByRole('combobox', { name: 'Preferred training format' }).selectOption('Mentorship Program');
+    await page.getByRole('textbox', { name: /What specific topics/ }).fill('Testing');
+    await expect(page.getByText('3 questions remaining')).toBeVisible();
+    await page.getByText('Show my name with this response').click();
+    await expect(page.getByRole('checkbox', { name: 'Show my name with this response' })).toBeChecked();
+    await page.getByRole('button', { name: 'Submit Survey' }).click();
+    await expect(page.getByText('Survey submitted successfully!')).toBeVisible();
+    await expect(page).toHaveURL(/\/surveys$/);
+
+    await page.getByRole('link', { name: 'View My Response: Workplace Wellbeing Pulse' }).click();
+    await expect(page).toHaveURL(/\/surveys\/6\/response$/);
+    await expect(page.getByText('Submitted with your name')).toBeVisible();
+    await expect(page.getByText('5 / 8')).toBeVisible();
+    await expect(page.getByText('Mentorship Program')).toBeVisible();
+    errors.expectNone();
+  });
+
+  test('clear all asks first', async ({ page }) => {
+    await page.goto('/surveys/1/take');
+    await page.getByRole('button', { name: 'Clear All' }).click();
+    await expect(page.getByText('No responses to clear')).toBeVisible();
+    await page.getByRole('radio', { name: 'Sales' }).check();
+    await page.getByRole('button', { name: 'Clear All' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Clear all responses?' });
+    await dialog.getByRole('button', { name: 'Clear All' }).click();
+    await expect(page.getByRole('radio', { name: 'Sales' })).not.toBeChecked();
+  });
+
+  test('the sample response, Export PDF prints', async ({ page }) => {
+    await page.goto('/surveys/4/response');
+    await expect(page.getByRole('heading', { name: 'Post-Training Feedback', level: 1 })).toBeVisible();
+    await expect(page.getByText('12 minutes')).toBeVisible();
+    await page.evaluate(() => { (window as unknown as { printed: boolean }).printed = false; window.print = () => { (window as unknown as { printed: boolean }).printed = true; }; });
+    await page.getByRole('button', { name: 'Export PDF' }).click();
+    expect(await page.evaluate(() => (window as unknown as { printed: boolean }).printed)).toBe(true);
+  });
+
+  for (const path of ['/surveys', '/surveys/1/take', '/surveys/4/response']) {
+    test(`${path} has no axe violations`, async ({ page }) => {
+      await page.goto(path);
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      expect(await axeViolations(page)).toEqual([]);
+    });
+  }
+
+  test('expired and unknown surveys cannot be taken', async ({ page }) => {
+    await page.goto('/surveys/5/take');
+    await expect(page.getByText('This survey has expired')).toBeVisible();
+    await page.goto('/surveys/99/take');
+    await expect(page.getByText('Survey not found')).toBeVisible();
+    await page.goto('/surveys/4/take');
+    await expect(page).toHaveURL(/\/surveys\/4\/response$/);
+  });
+});
+
+test('My Surveys is for learners only', async ({ page }) => {
+  await asDemoRole(page, 'tenant_admin');
+  await page.goto('/surveys');
+  await expect(page).toHaveURL(/\/dashboard$/);
+});

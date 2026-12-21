@@ -3,7 +3,8 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { CheckCircle2 } from 'lucide-react';
 import { StatusBadge, type BadgeStatus } from './StatusBadge';
 
-const ALL: BadgeStatus[] = ['published', 'draft', 'edited', 'approved', 'error', 'step', 'basic', 'intermediate', 'advanced', 'new', 'neutral'];
+const ALL: BadgeStatus[] = ['published', 'draft', 'edited', 'approved', 'error', 'step', 'basic', 'intermediate', 'advanced', 'new', 'neutral',
+  'scheduled', 'active', 'closed', 'not-started', 'in-progress', 'completed', 'expired'];
 
 const meta = {
   title: 'Components/StatusBadge',

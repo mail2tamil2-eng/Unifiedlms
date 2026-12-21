@@ -99,7 +99,8 @@ export function AppShell({ modules }: { modules: readonly ModuleContract[] }) {
   ];
 
   return (
-    <div className="flex h-full bg-surface-page">
+    // Print (e.g. "Export PDF" on My Response): only the page content, flowing across sheets.
+    <div className="flex h-full bg-surface-page print:block print:h-auto print:bg-white">
       <a
         href="#main"
         className="sr-only z-50 rounded-lg bg-white px-3 py-2 font-semibold text-primary-strong shadow-raised focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
@@ -107,7 +108,7 @@ export function AppShell({ modules }: { modules: readonly ModuleContract[] }) {
         Skip to main content
       </a>
       <AppSidebar
-        className="shrink-0"
+        className="shrink-0 print:hidden"
         groups={groups}
         activeId={activeNavId(nav, pathname) ?? ''}
         onNavigate={(id) => {
@@ -129,7 +130,8 @@ export function AppShell({ modules }: { modules: readonly ModuleContract[] }) {
         }
         footerCollapsed={<b>NT</b>}
       />
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col print:block">
+        <div className="contents print:hidden">
         <AppHeader
           userName={user.name}
           userRole={ROLE_LABELS[role]}
@@ -139,6 +141,7 @@ export function AppShell({ modules }: { modules: readonly ModuleContract[] }) {
           actions={headerActions.map(({ id, HeaderAction }) => HeaderAction && <HeaderAction key={id} />)}
         />
         {demoRole && <DemoRoleBanner role={demoRole} accountRole={user.role} onReset={() => setDemoRole(null)} icon={<Eye aria-hidden className="size-4" />} />}
+        </div>
         {/* The page scrolls inside <main>, so it is a tab stop (WCAG 2.1.1): pages with no links or buttons,
             like the dashboards, can still be scrolled from the keyboard. Workspace pages manage their own panes. */}
         <main
@@ -148,7 +151,7 @@ export function AppShell({ modules }: { modules: readonly ModuleContract[] }) {
           className={
             workspace
               ? 'min-h-0 flex-1 overflow-hidden focus:outline-none'
-              : 'flex-1 overflow-y-auto px-8 py-6 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary'
+              : 'flex-1 overflow-y-auto px-8 py-6 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary print:overflow-visible print:p-0'
           }
         >
           <Outlet />

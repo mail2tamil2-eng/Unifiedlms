@@ -3,7 +3,9 @@ import { cn } from '../utils/cn';
 
 export type BadgeStatus =
   | 'published' | 'draft' | 'edited' | 'approved' | 'error'
-  | 'step' | 'basic' | 'intermediate' | 'advanced' | 'new' | 'neutral';
+  | 'step' | 'basic' | 'intermediate' | 'advanced' | 'new' | 'neutral'
+  // Survey lifecycle (admin) and assignment states (learner)
+  | 'scheduled' | 'active' | 'closed' | 'not-started' | 'in-progress' | 'completed' | 'expired';
 
 export interface StatusBadgeProps extends HTMLAttributes<HTMLSpanElement> {
   status: BadgeStatus;
@@ -27,6 +29,13 @@ const styles: Record<BadgeStatus, { cls: string; dot: string; label: string }> =
   advanced: { cls: 'bg-violet-100 text-violet-700 rounded-full font-bold', dot: 'bg-violet-400', label: 'Advanced' },
   new: { cls: 'bg-orange-100 text-orange-700 rounded-full font-bold uppercase tracking-wide text-[10px]', dot: 'bg-orange-500', label: 'New' },
   neutral: { cls: 'bg-gray-100 text-gray-700', dot: 'bg-gray-400', label: 'Neutral' },
+  scheduled: { cls: 'bg-blue-50 text-blue-700 border border-blue-200', dot: 'bg-blue-500', label: 'Scheduled' },
+  active: { cls: 'bg-green-50 text-green-700 border border-green-200', dot: 'bg-green-500', label: 'Active' },
+  closed: { cls: 'bg-gray-100 text-gray-700 border border-gray-200', dot: 'bg-gray-400', label: 'Closed' },
+  'not-started': { cls: 'bg-amber-50 text-amber-800 border border-amber-200', dot: 'bg-amber-500', label: 'Yet to Start' },
+  'in-progress': { cls: 'bg-blue-50 text-blue-700 border border-blue-200', dot: 'bg-blue-500', label: 'In Progress' },
+  completed: { cls: 'bg-green-50 text-green-700 border border-green-200', dot: 'bg-green-500', label: 'Completed' },
+  expired: { cls: 'bg-gray-100 text-gray-600 border border-gray-200', dot: 'bg-gray-400', label: 'Expired' },
 };
 
 export function StatusBadge({ status, children, dot, icon, className, ...props }: StatusBadgeProps) {
