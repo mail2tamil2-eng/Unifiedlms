@@ -1,0 +1,32 @@
+/*
+ * Axle KORP adjustments to the competency source styles (Phase 11, D-30). Loaded after the source CSS.
+ * The source page filled its own main area edge to edge; the shell's <main> has 24px/32px padding,
+ * so the workspace cancels it to keep the source layout.
+ */
+.cm {
+  margin: -24px -32px;
+  min-height: calc(100% + 48px);
+}
+/* "Reset Demo Data" moved from the source header into the page heading. */
+.cm-heading .cm-reset-demo {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+/* Contrast (WCAG 1.4.3): the source's #7a8198 legend text and #2a9d6b "All targets met" were under 4.5:1. */
+.cm .cm-cmp-legend-item {
+  color: #526176;
+}
+.cm .cm-gap-summary.met {
+  color: #1f7a52;
+}
+/*
+ * Contrast (WCAG 1.4.3), applied in the source CSS itself: light grey text colours (#7a8198, #8590aa,
+ * #9aa3b3, #a0a8bc, #6b7280, #64748b and similar, 2.3–4.4:1 on the light tints) use the source's own
+ * readable muted colour #526176, and amber text (#d97706, #f59e0b) uses #b45309. Borders and fills are unchanged.
+ */
+.cm .cm-gap-summary.below {
+  color: #92400e;
+}
