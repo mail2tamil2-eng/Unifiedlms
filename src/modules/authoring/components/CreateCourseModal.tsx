@@ -56,6 +56,10 @@ export function CreateCourseModal({ isOpen, onClose }: CreateCourseModalProps) {
     onClose();
     if (methodId === 'ai-generated') {
       navigate(authoringPaths.newCourse);
+    } else if (methodId === 'ppt-pdf') {
+      navigate(authoringPaths.newUpload); // PPT/PDF to SCORM (code.zip, Phase 10b)
+    } else if (methodId === 'custom') {
+      navigate(`${authoringPaths.newUpload}?type=multi-format`); // the same page's Multi-format option (coming soon in the source)
     }
   };
 

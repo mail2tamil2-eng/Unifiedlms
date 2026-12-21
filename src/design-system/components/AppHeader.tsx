@@ -58,7 +58,8 @@ export function AppHeader({
           className="flex items-center gap-2.5 rounded-xl py-1.5 pl-1 pr-2 transition-colors hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           <Avatar name={userName} tone="orange" />
-          <span className="text-left leading-tight">
+          {/* Below sm only the avatar shows; the name stays for screen readers (header actions must fit 390px). */}
+          <span className="sr-only text-left leading-tight sm:not-sr-only">
             <span className="mb-0.5 block text-sm font-semibold leading-none text-gray-800">{userName}</span>
             <span className="block text-sm leading-none text-gray-500">{userRole}</span>
           </span>

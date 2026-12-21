@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { AlertTriangle, CheckCircle2, Info, X, XCircle } from 'lucide-react';
 import { cn } from '../utils/cn';
@@ -32,6 +32,30 @@ const toneIcon: Record<Exclude<ModalTone, 'default'>, { icon: ReactNode; bg: str
 };
 
 /** Popup dialog (Radix) styled like CreateCourseModal: focus trap, Esc to close, scroll lock. */
+/**
+ * The scrolling body. When it overflows and holds nothing focusable (e.g. a long read-only explanation), it becomes a
+ * tab stop so keyboard users can scroll it (WCAG 2.1.1, axe scrollable-region-focusable).
+ */
+function ModalBody({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [focusable, setFocusable] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const check = () => setFocusable(el.scrollHeight > el.clientHeight && !el.querySelector('a[href], button, input, select, textarea, [tabindex]'));
+    check();
+    const observer = new ResizeObserver(check);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <div ref={ref} tabIndex={focusable ? 0 : undefined}
+      className="flex-1 overflow-y-auto px-6 py-5 text-sm text-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary">
+      {children}
+    </div>
+  );
+}
+
 export function Modal({ open, onOpenChange, title, description, size = 'md', tone = 'default', footer, children, hideClose, trigger }: ModalProps) {
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
@@ -64,7 +88,7 @@ export function Modal({ open, onOpenChange, title, description, size = 'md', ton
               </Dialog.Close>
             )}
           </div>
-          {children && <div className="flex-1 overflow-y-auto px-6 py-5 text-sm text-gray-700">{children}</div>}
+          {children && <ModalBody>{children}</ModalBody>}
           {footer && <div className="flex items-center justify-end gap-2.5 border-t border-gray-100 bg-gray-50/60 px-6 py-4">{footer}</div>}
         </Dialog.Content>
       </Dialog.Portal>

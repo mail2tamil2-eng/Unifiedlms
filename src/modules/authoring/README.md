@@ -14,10 +14,14 @@ features on top (D-20, D-23, D-24).
 | Translations | `/authoring/courses/:courseId/translations` | Publication gate, translate, review and approve, SCORM package per language |
 | AI Course Generator (Phase 10a, code.zip) | `/authoring/ai-course-generator` | Course details → topic outline → generated course (edit, AI edit, preview, delete) → publish. D-29 |
 | AI Quiz Generator (Phase 10a, code.zip) | `/authoring/ai-quiz-generator` | Source text, file or course file → token notice → questions (edit, delete, translate to more languages) → question bank / add to course; generation history. D-29 |
+| PPT/PDF to SCORM (Phase 10b, code.zip) | `/authoring/courses/new/upload` (`?type=multi-format`) | Details and upload → global settings → slides (reorder by drag, Alt+Arrow or buttons; audio, transcript, seek bar) → preview → draft or publish. Edit reopens it for `origin: 'upload'` courses. D-29 |
 
 Role: Course Creator. Data is the source mock data and stays in `localStorage` under the source keys
 (`authoring-courses-v1` for courses, plus the translation workspace's per-course keys). There is no backend:
 generation, translation and publishing are the source's simulations.
+
+The shell header shows **License Info** (Phase 10b, `components/LicenseInfo.tsx`) for Course Creators: licence
+usage and when a licence is consumed. `CourseProvider` is the module's `Provider`, so the header can read the courses.
 
 ## What changed from the source
 - **Routes:** the source's `/dashboard`, `/courses`, `/ai-create-course` and `/courses/:id/translations` move under
@@ -79,6 +83,8 @@ None of this was reachable from the UI.
   with new paths.
 - `tests/authoring-generators.spec.ts`: the AI Course Generator (details, outline, course, delete confirm,
   publish, start over) and AI Quiz Generator (token notice, generate, delete selected, translate, history), with axe.
+- `tests/authoring-upload.spec.ts`: PPT/PDF to SCORM from the Create Course dialog (upload, settings, keyboard and
+  button reorder, preview, publish, Edit reopens it), the Multi-format option, License Info, with axe.
 - Storybook: `Modules/Content Authoring`.
 
 See DECISIONS.md D-20, D-21, D-22, D-29.

@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
+import { createContext, useContext, useState, useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import type { CourseDocument } from '../translation/model';
 import { toast } from 'sonner';
 
@@ -20,6 +20,8 @@ export interface Course {
   createdBy: string; // User who created it
   /** The editor's working copy, saved by Save Draft and reopened by Edit (Phase 7a, D-22). */
   draftDocument?: Record<string, unknown>;
+  /** 'upload': made with PPT/PDF to SCORM, so Edit reopens that page (Phase 10b, D-29). */
+  origin?: 'upload';
 }
 
 interface CourseContextType {
@@ -123,6 +125,10 @@ export function CourseProvider({ children }: { children: ReactNode }) {
   useEffect(() => { try { localStorage.setItem('authoring-courses-v1', JSON.stringify(allCourses)); } catch { toast.error('Course changes could not be saved in this browser.'); } }, [allCourses]);
 
   const courses = allCourses.filter(c => c.tenantId === 'tenant-1');
+  // The latest list, for async actions that run right after a change (PPT/PDF to SCORM creates a draft and then
+  // publishes it in one click, D-29); reading the render's `courses` there would miss the new draft.
+  const coursesRef = useRef(courses);
+  useLayoutEffect(() => { coursesRef.current = courses; });
 
   const [totalLicenses] = useState(50); // This should come from tenant settings
 
@@ -140,7 +146,7 @@ export function CourseProvider({ children }: { children: ReactNode }) {
   const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
   const publishCourse = async (courseId: number): Promise<boolean> => {
-    const course = courses.find(c => c.id === courseId);
+    const course = coursesRef.current.find(c => c.id === courseId);
     if (!course) {
       toast.error('Course not found', { description: 'Unable to locate the course for publishing.' });
       return false;
@@ -188,7 +194,7 @@ export function CourseProvider({ children }: { children: ReactNode }) {
   };
 
   const republishCourse = async (courseId: number): Promise<boolean> => {
-    const course = courses.find(c => c.id === courseId);
+    const course = coursesRef.current.find(c => c.id === courseId);
     if (!course) {
       toast.error('Course not found', { description: 'Unable to locate the course for republishing.' });
       return false;
@@ -231,7 +237,7 @@ export function CourseProvider({ children }: { children: ReactNode }) {
   };
 
   const downloadCourse = async (courseId: number): Promise<boolean> => {
-    const course = courses.find(c => c.id === courseId);
+    const course = coursesRef.current.find(c => c.id === courseId);
     if (!course) {
       toast.error('Course not found', { description: 'Unable to locate the course for download.' });
       return false;
