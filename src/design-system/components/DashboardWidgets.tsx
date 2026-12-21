@@ -303,16 +303,18 @@ export function EventList({ items, showDays, className }: { items: readonly Even
           )}
           <div className="min-w-0 flex-1">
             <p className="m-0 text-sm font-semibold text-fg">{e.title}</p>
-            <p className="m-0 mt-1 flex flex-wrap items-center gap-x-2 text-xs text-fg-muted">
-              <Clock aria-hidden className="size-3.5" />
-              <span>{e.when}</span>
-              {e.attendees !== undefined && (
-                <span className="inline-flex items-center gap-1">
-                  <Users aria-hidden className="size-3.5" />
-                  <span className="sr-only">Attendees:</span>
-                  {e.attendees}
-                </span>
-              )}
+            <p className="m-0 mt-1 flex items-start gap-1.5 text-xs text-fg-muted">
+              <Clock aria-hidden className="mt-px size-3.5 shrink-0" />
+              <span>
+                {e.when}
+                {e.attendees !== undefined && (
+                  <span className="ml-2 inline-flex items-center gap-1 whitespace-nowrap align-top">
+                    <Users aria-hidden className="size-3.5" />
+                    <span className="sr-only">Attendees:</span>
+                    {e.attendees}
+                  </span>
+                )}
+              </span>
             </p>
           </div>
           <span className={cn('shrink-0 rounded px-1.5 py-0.5 text-xs font-semibold', kindTone[e.kind])}>{e.kind}</span>

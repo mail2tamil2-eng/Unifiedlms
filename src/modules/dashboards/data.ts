@@ -206,3 +206,49 @@ export const teamReport: readonly TeamReportRow[] = [
   { username: 'stevedev', name: 'Steve Dev', department: 'IT', designation: 'Developer', enrolled: 33, completed: 20, seatTime: '2h 45m', team: 'Team A' },
   { username: 'logesh_k', name: 'Logesh K', department: 'Finance', designation: 'Analyst', enrolled: 28, completed: 15, seatTime: '1h 55m', team: 'Team C' },
 ];
+
+/* ── Admin: Report tab ── */
+
+export const courseOverview = { total: 248, active: 184, hidden: 16, upcoming: 32, expired: 18, mandatory: 83 };
+
+/** Course Completion donut: same values as User Completion. */
+export const courseCompletion = userCompletion;
+
+/**
+ * Enrollment Completions bars. Completed, In Progress and Not Start match the Course Completion donut;
+ * Enrolled has no number in the design, so it is their sum (593), the donut's total.
+ */
+export const enrollmentCompletions = { enrolled: 593, completed: 312, inProgress: 187, notStarted: 94 };
+
+export const userOverview = { total: 4004, active: 2051, live: 500 };
+
+export const adminCoursesAtRisk = { expiring: 8, overdue: 23, nonEnrolled: 41 };
+
+/** Platform Activity, last 7 days. The design only draws the lines; values are read off the chart. */
+export const platformActivity = {
+  days: ['1', '2', '3', '4', '5', '6', '7'],
+  logins: [38, 44, 41, 55, 46, 25, 22],
+  completions: [8, 22, 26, 31, 29, 21, 7],
+};
+
+/** Trending Courses (last 7 days). The design shows bars without numbers; lengths are read off it (% of the scale). */
+export const trendingCourses = [
+  { title: 'Cybersecurity Fundamentals', share: 85 },
+  { title: 'Data Analytics with Python', share: 72 },
+  { title: 'Leadership Excellence', share: 58 },
+  { title: 'Cloud Infrastructure 101', share: 49 },
+  { title: 'Compliance & Ethics', share: 44 },
+] as const;
+
+export const activityDistribution = { sessions: 1248, scormModules: 892, assignments: 634 };
+
+export const adminEvents: readonly EventItem[] = [
+  { id: 'onboarding', title: 'Onboarding Webinar', kind: 'E-learning', when: 'Aug 5, 2026 10:00 AM — Aug 5, 2026 11:30 AM', attendees: 42, day: { date: '5', month: 'Aug' } },
+  { id: 'safety', title: 'Safety Training ILT', kind: 'Virtual', when: 'Aug 5, 2026 12:00 AM — Aug 6, 2026 01:00 PM' },
+  { id: 'launch', title: 'Product Launch Event', kind: 'Event', when: 'Aug 8, 2026 02:00 PM — Aug 8, 2026 05:00 PM', day: { date: '8', month: 'Aug' } },
+  { id: 'leadership', title: 'Leadership Workshop', kind: 'Classroom', when: 'Aug 12, 2026 02:00 PM — Aug 13, 2026 05:00 PM', day: { date: '12', month: 'Aug' } },
+];
+
+export const gamification = { certificates: 56, badges: 1264 };
+
+export const topLearners = teamTopLearners.slice(0, 3);

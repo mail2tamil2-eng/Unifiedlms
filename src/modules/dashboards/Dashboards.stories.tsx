@@ -5,6 +5,7 @@ import type { Role } from '@/platform/auth/roles';
 import { SessionContext, type Session } from '@/platform/auth/session-context';
 import { mySkills } from './data';
 import PersonalDashboard from './pages/PersonalDashboard';
+import AdminReport from './pages/AdminReport';
 import MyTeam from './pages/MyTeam';
 import TeamReport from './pages/TeamReport';
 import TrainingAnalytics from './pages/TrainingAnalytics';
@@ -43,6 +44,7 @@ export const TrainerTrainingAnalytics: Story = { name: 'Trainer: Training Analyt
 export const ManagerDashboard: Story = { name: 'Reporting Manager dashboard', render: () => <AsRole viewAs="reporting_manager"><PersonalDashboard /></AsRole> };
 export const ManagerMyTeam: Story = { name: 'Reporting Manager: My Team', render: () => <AsRole viewAs="reporting_manager"><MyTeam /></AsRole> };
 export const ManagerTeamReport: Story = { name: 'Reporting Manager: Team Report', render: () => <AsRole viewAs="reporting_manager"><TeamReport /></AsRole> };
+export const AdminReportPage: Story = { name: 'Admin: Report', render: () => <AsRole viewAs="site_admin"><AdminReport /></AsRole> };
 
 /** The three My Skills states from the Figma "My Skills widget" component (no career path). */
 export const MySkillsStates: Story = {

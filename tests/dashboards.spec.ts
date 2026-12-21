@@ -150,3 +150,47 @@ test.describe('Reporting Manager — My Team and Team Report', () => {
     }
   });
 });
+
+test.describe('Admin — Report', () => {
+  for (const role of ['site_admin', 'tenant_admin']) {
+    test(`${role}: the Report tab shows the Figma widgets with no WCAG 2.2 AA violations`, async ({ page }) => {
+      const errors = trackErrors(page);
+      if (role === 'site_admin') await withSession(page, ADMIN_SESSION);
+      else await asDemoRole(page, role);
+      await page.goto('/dashboard');
+      const tabs = page.getByRole('navigation', { name: 'Dashboard pages' });
+      await expect(tabs.getByRole('link')).toHaveText(['Dashboard', 'Report']);
+      await tabs.getByRole('link', { name: 'Report' }).click();
+      await expect(page).toHaveURL('/dashboard/report');
+      for (const name of [
+        'Course Overview', 'Course Completion', 'Enrollment Completions', 'User At Risk', 'Courses At Risk', 'Learning Hours',
+        'Platform Activity', 'Trending Courses (Last 7 days)', 'Activity Distribution', 'Upcoming Events', 'Gamification',
+      ]) {
+        await expect(page.getByRole('heading', { level: 2, name, exact: true })).toBeVisible();
+      }
+      await expect(page.getByRole('img', { name: 'Enrollment completions. Enrolled 593, Completed 312, In Progress 187, Not Start 94' })).toBeVisible();
+      await expect(page.getByRole('img', { name: /Platform activity by day, last 7 days\. Login Count: 1 38/ })).toBeVisible();
+      await expect(page.getByRole('img', { name: 'Activity distribution: Sessions 1,248, SCORM Modules 892, Assignments 634' })).toBeVisible();
+      await expect(page.getByRole('list', { name: 'Top learners' }).getByRole('listitem')).toHaveCount(3);
+      await expect(page.getByText('4,004')).toBeVisible();
+      expect(await axeViolations(page)).toEqual([]);
+      errors.expectNone();
+    });
+  }
+
+  test('non-admin roles cannot open the Report', async ({ page }) => {
+    await asDemoRole(page, 'reporting_manager');
+    await page.goto('/dashboard/report');
+    await expect(page).toHaveURL('/dashboard');
+  });
+
+  test('report fits 1024 and 768 px without horizontal scrolling', async ({ page }) => {
+    await withSession(page, ADMIN_SESSION);
+    for (const width of [1024, 768]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/dashboard/report');
+      await expect(page.getByRole('heading', { name: 'Gamification' })).toBeVisible();
+      expect(await page.locator('#main').evaluate((m) => m.scrollWidth - m.clientWidth)).toBeLessThanOrEqual(0);
+    }
+  });
+});

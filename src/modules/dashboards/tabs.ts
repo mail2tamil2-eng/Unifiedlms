@@ -6,6 +6,7 @@ export const BASE = '/dashboard';
 export const dashboardPaths = {
   home: BASE,
   trainingAnalytics: `${BASE}/training-analytics`,
+  report: `${BASE}/report`,
   myTeam: `${BASE}/my-team`,
   teamReport: `${BASE}/my-team/report`,
 } as const;
@@ -14,6 +15,7 @@ export const dashboardPaths = {
 export const tabRoles = {
   trainingAnalytics: ['trainer'],
   myTeam: ['reporting_manager'],
+  report: ['site_admin', 'tenant_admin'],
 } as const satisfies Record<string, readonly Role[]>;
 
 /**
@@ -22,6 +24,7 @@ export const tabRoles = {
  */
 export function tabsFor(role: Role): PageTab[] {
   const tabs: PageTab[] = [{ label: 'Dashboard', to: BASE, end: true }];
+  if ((tabRoles.report as readonly Role[]).includes(role)) tabs.push({ label: 'Report', to: dashboardPaths.report });
   if ((tabRoles.trainingAnalytics as readonly Role[]).includes(role)) tabs.push({ label: 'Training Analytics', to: dashboardPaths.trainingAnalytics });
   if ((tabRoles.myTeam as readonly Role[]).includes(role)) tabs.push({ label: 'My Team', to: dashboardPaths.myTeam, end: true });
   return tabs;
