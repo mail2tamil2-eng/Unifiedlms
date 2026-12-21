@@ -209,7 +209,7 @@ test.describe('AI Coach — learner', () => {
 
     // A learner cannot reach the admin pages by URL.
     await page.goto('/ai-coach/conversations');
-    await expect(page).toHaveURL(/\/$/);
+    await expect(page).toHaveURL(/\/dashboard$/); // the learner's Home (D-25)
 
     await switchRole(page, 'tenant_admin');
     await page.goto('/ai-coach/conversations');
@@ -227,7 +227,7 @@ test.describe('AI Coach — access', () => {
   test('roles outside the module are kept out', async ({ page }) => {
     await asDemoRole(page, 'trainer');
     await page.goto('/ai-coach/sources');
-    await expect(page).toHaveURL(/\/$/);
+    await expect(page).toHaveURL(/\/dashboard$/); // the trainer's Home (D-25)
     await expect(page.getByRole('navigation').getByRole('button', { name: 'AI Coach' })).toHaveCount(0);
   });
 

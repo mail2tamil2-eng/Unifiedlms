@@ -1,5 +1,5 @@
 import type { Role } from '../platform/auth/roles.ts';
-import type { ModuleContract, ModuleNavItem } from '../platform/module-contract.ts';
+import { homeModule, type ModuleContract, type ModuleNavItem } from '../platform/module-contract.ts';
 
 export interface ShellNavItem {
   id: string;
@@ -19,9 +19,13 @@ export const navId = (moduleId: string, itemId: string) => `${moduleId}:${itemId
 
 export const HOME_NAV: ShellNavItem = { id: 'home', label: 'Home', path: '/' };
 
-/** Sidebar entries for a role: Home first, then each module's entries the role may see, grouped by `group`. */
+/**
+ * Sidebar entries for a role: Home first (the role's dashboard when a module is Home for it), then
+ * each module's entries the role may see, grouped by `group`.
+ */
 export function buildNav(modules: readonly ModuleContract[], role: Role): ShellNavGroup[] {
-  const groups = new Map<string | undefined, ShellNavItem[]>([[undefined, [HOME_NAV]]]);
+  const home = homeModule(modules, role);
+  const groups = new Map<string | undefined, ShellNavItem[]>([[undefined, [home ? { ...HOME_NAV, path: home.basePath } : HOME_NAV]]]);
   for (const m of modules) {
     if (!m.roles.includes(role)) continue;
     for (const item of m.nav) {

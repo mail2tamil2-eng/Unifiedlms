@@ -39,3 +39,8 @@ test('allows sibling prefixes that only share leading characters', () => {
 test('rejects nav entries outside the module base path', () => {
   assert.throws(() => validateModules([mod('a', '/surveys', ['/admin/surveys'])]), /outside/);
 });
+
+test('rejects two modules that are Home for the same role, or Home for a role that cannot open them', () => {
+  assert.throws(() => validateModules([{ ...mod('a', '/a'), homeFor: ['learner'] }, { ...mod('b', '/b'), homeFor: ['learner'] }]), /both Home for "learner"/);
+  assert.throws(() => validateModules([{ ...mod('a', '/a'), homeFor: ['trainer'] }]), /cannot open the module/);
+});

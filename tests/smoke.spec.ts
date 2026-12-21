@@ -5,7 +5,7 @@ test('home renders inside the shell without console errors', async ({ page }) =>
   const errors = trackErrors(page);
   await withSession(page, ADMIN_SESSION);
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1, name: 'Welcome, Site Administrator' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Welcome Site!' })).toBeVisible();
   await expect(page.getByRole('complementary', { name: 'Main navigation' })).toBeVisible();
   errors.expectNone();
 });

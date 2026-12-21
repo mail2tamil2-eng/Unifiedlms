@@ -1,17 +1,19 @@
-import { Link } from 'react-router';
+import { Link, Navigate } from 'react-router';
 import { LayoutGrid } from 'lucide-react';
 import { EmptyState, PageHeader, SectionCard } from '@/design-system';
 import { ROLE_LABELS } from '@/platform/auth/roles.ts';
 import { useSession } from '@/platform/auth/session-context.ts';
-import type { ModuleContract } from '@/platform/module-contract.ts';
+import { homeModule, type ModuleContract } from '@/platform/module-contract.ts';
 
 /**
- * Role home (`/`). Placeholder until the role dashboards (Figma New Dashboard) are built in Phase 8:
- * it lists the modules the current role can open.
+ * Role home (`/`). Roles with a dashboard (D-25) go to it; the others (Course Creator, Credit
+ * Manager) keep this list of the modules they can open.
  */
 export function HomePage({ modules }: { modules: readonly ModuleContract[] }) {
   const { user, role, tenant } = useSession();
   if (!user || !role) return null;
+  const home = homeModule(modules, role);
+  if (home) return <Navigate to={home.basePath} replace />;
   const available = modules.filter((m) => m.roles.includes(role));
   return (
     <>

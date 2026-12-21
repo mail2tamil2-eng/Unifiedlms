@@ -1,0 +1,53 @@
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { ReactNode } from 'react';
+import { createMemoryRouter, RouterProvider } from 'react-router';
+import type { Role } from '@/platform/auth/roles';
+import { SessionContext, type Session } from '@/platform/auth/session-context';
+import { mySkills } from './data';
+import PersonalDashboard from './pages/PersonalDashboard';
+import { MySkillsCard } from './widgets/personal';
+
+const sessionFor = (role: Role): Session => ({
+  user: { id: 'demo', email: 'prakashraj@example.com', name: 'Prakashraj', role },
+  role,
+  demoRole: null,
+  tenant: null,
+  login: async () => true,
+  logout: () => {},
+  setDemoRole: () => {},
+});
+
+/** A dashboard page without the app shell, signed in as `viewAs`. */
+function AsRole({ viewAs, children }: { viewAs: Role; children: ReactNode }) {
+  const router = createMemoryRouter([{ path: '*', element: <main className="bg-surface-page p-8">{children}</main> }]);
+  return (
+    <SessionContext.Provider value={sessionFor(viewAs)}>
+      <RouterProvider router={router} />
+    </SessionContext.Provider>
+  );
+}
+
+const meta: Meta = {
+  title: 'Modules/Dashboards',
+  parameters: { layout: 'fullscreen' },
+};
+export default meta;
+type Story = StoryObj;
+
+export const LearnerDashboard: Story = { render: () => <AsRole viewAs="learner"><PersonalDashboard /></AsRole> };
+export const TrainerDashboard: Story = { render: () => <AsRole viewAs="trainer"><PersonalDashboard /></AsRole> };
+export const ManagerDashboard: Story = { name: 'Reporting Manager dashboard', render: () => <AsRole viewAs="reporting_manager"><PersonalDashboard /></AsRole> };
+
+/** The three My Skills states from the Figma "My Skills widget" component (no career path). */
+export const MySkillsStates: Story = {
+  name: 'My Skills states',
+  render: () => (
+    <AsRole viewAs="learner">
+      <div className="grid max-w-[1000px] grid-cols-2 gap-6">
+        <MySkillsCard skills={{ ...mySkills, careerPath: undefined }} />
+        <MySkillsCard skills={{ currentRole: 'Sales Executive', achieved: 24, inProgress: 0, notStarted: 0 }} />
+        <MySkillsCard skills={{ currentRole: 'Sales Executive', achieved: 0, inProgress: 0, notStarted: 24 }} />
+      </div>
+    </AsRole>
+  ),
+};

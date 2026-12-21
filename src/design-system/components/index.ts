@@ -23,3 +23,5 @@ export * from './Tabs';
 export * from './Toast';
 export * from './Tooltip';
 export * from './Widgets';
+export * from './Charts';
+export * from './DashboardWidgets';

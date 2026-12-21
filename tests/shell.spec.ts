@@ -1,11 +1,14 @@
 import { expect, test } from '@playwright/test';
 import { ADMIN_SESSION, CREATOR_SESSION, signIn, trackErrors, withSession } from './helpers.ts';
 
-/** Every account from the source AuthContext (MOCK_USERS), unchanged. */
+/**
+ * Every account from the source AuthContext (MOCK_USERS), unchanged. Site Admin's home is the role
+ * dashboard (D-25); Course Creators keep the module list.
+ */
 const ACCOUNTS = [
-  { role: 'Site Admin', email: 'admin@lms.com', password: 'admin123', name: 'Site Administrator', tenant: null },
-  { role: 'Course Creator', email: 'creator@acme.com', password: 'creator123', name: 'John Doe', tenant: 'Acme Corporation' },
-  { role: 'Course Creator', email: 'creator@techco.com', password: 'creator123', name: 'Jane Smith', tenant: 'TechCo Industries' },
+  { role: 'Site Admin', email: 'admin@lms.com', password: 'admin123', name: 'Site Administrator', tenant: null, home: '/dashboard', heading: 'Welcome Site!' },
+  { role: 'Course Creator', email: 'creator@acme.com', password: 'creator123', name: 'John Doe', tenant: 'Acme Corporation', home: '/', heading: 'Welcome, John Doe' },
+  { role: 'Course Creator', email: 'creator@techco.com', password: 'creator123', name: 'Jane Smith', tenant: 'TechCo Industries', home: '/', heading: 'Welcome, Jane Smith' },
 ] as const;
 
 for (const a of ACCOUNTS) {
@@ -14,8 +17,8 @@ for (const a of ACCOUNTS) {
     await page.goto('/');
     await expect(page).toHaveURL('/login');
     await signIn(page, a.role, a.email, a.password);
-    await expect(page).toHaveURL('/');
-    await expect(page.getByRole('heading', { level: 1, name: `Welcome, ${a.name}` })).toBeVisible();
+    await expect(page).toHaveURL(a.home);
+    await expect(page.getByRole('heading', { level: 1, name: a.heading })).toBeVisible();
     const header = page.getByRole('banner');
     await expect(header.getByText(a.name, { exact: true })).toBeVisible();
     await expect(header.getByText(a.role, { exact: true })).toBeVisible();
@@ -62,7 +65,7 @@ test('a saved session survives reload; sign out returns to login and locks the a
   await withSession(page, ADMIN_SESSION);
   await page.goto('/');
   await page.reload();
-  await expect(page.getByRole('heading', { level: 1, name: 'Welcome, Site Administrator' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Welcome Site!' })).toBeVisible();
   await page.getByRole('button', { name: /Site Administrator/ }).click();
   await page.getByRole('menuitem', { name: 'Sign out' }).click();
   await expect(page).toHaveURL('/login');
@@ -75,7 +78,7 @@ test('demo "view as" switches role, guards follow it, and can be reset', async (
   await page.goto('/e2e-fixture');
   await page.getByRole('button', { name: /Site Administrator/ }).click();
   await page.getByRole('menuitemcheckbox', { name: 'Learner' }).click();
-  await expect(page).toHaveURL('/'); // learners may not open the fixture module
+  await expect(page).toHaveURL('/dashboard'); // learners may not open the fixture module; their home is the dashboard
   await expect(page.getByRole('banner').getByText('Learner', { exact: true })).toBeVisible();
   await expect(page.getByRole('status')).toContainText('viewing as Learner');
   await page.getByRole('button', { name: 'Back to Site Admin' }).click();

@@ -34,3 +34,15 @@ test('the deepest matching entry is active, and home only on /', () => {
   assert.equal(activeNavId(nav, '/store/coursesX'), undefined);
   assert.equal(activeNavId(nav, '/profile'), undefined);
 });
+
+test('a module that is Home for the role becomes the Home entry and stays active on its pages', () => {
+  const withHome: ModuleContract[] = [
+    ...modules,
+    { id: 'dashboards', title: 'Dashboards', basePath: '/dashboard', roles: ['learner', 'trainer'], routes: [], nav: [], homeFor: ['learner'] },
+  ];
+  const nav = buildNav(withHome, 'learner');
+  assert.equal(nav[0]!.items[0]!.path, '/dashboard');
+  assert.equal(activeNavId(nav, '/dashboard/my-skills'), 'home');
+  // Trainer can open the module but it is not their Home.
+  assert.equal(buildNav(withHome, 'trainer')[0]!.items[0]!.path, '/');
+});

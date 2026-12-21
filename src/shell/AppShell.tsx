@@ -139,11 +139,17 @@ export function AppShell({ modules }: { modules: readonly ModuleContract[] }) {
           actions={headerActions.map(({ id, HeaderAction }) => HeaderAction && <HeaderAction key={id} />)}
         />
         {demoRole && <DemoRoleBanner role={demoRole} accountRole={user.role} onReset={() => setDemoRole(null)} icon={<Eye aria-hidden className="size-4" />} />}
+        {/* The page scrolls inside <main>, so it is a tab stop (WCAG 2.1.1): pages with no links or buttons,
+            like the dashboards, can still be scrolled from the keyboard. Workspace pages manage their own panes. */}
         <main
           id="main"
-          tabIndex={-1}
+          tabIndex={workspace ? -1 : 0}
           data-workspace={workspace || undefined}
-          className={workspace ? 'min-h-0 flex-1 overflow-hidden focus:outline-none' : 'flex-1 overflow-y-auto px-8 py-6 focus:outline-none'}
+          className={
+            workspace
+              ? 'min-h-0 flex-1 overflow-hidden focus:outline-none'
+              : 'flex-1 overflow-y-auto px-8 py-6 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary'
+          }
         >
           <Outlet />
         </main>

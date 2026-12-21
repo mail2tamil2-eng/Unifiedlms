@@ -43,6 +43,16 @@ export interface ModuleContract {
   useNavBadges?: () => Readonly<Record<string, number | undefined>>;
   /** Optional control placed in the header for roles that may open the module (e.g. a cart button). */
   HeaderAction?: ComponentType;
+  /**
+   * Roles whose Home is this module's basePath (the role dashboards, D-25): the sidebar's Home entry
+   * opens it and `/` redirects there. At most one module may claim a role.
+   */
+  homeFor?: readonly Role[];
+}
+
+/** The module that is Home for `role`, if any. */
+export function homeModule(modules: readonly ModuleContract[], role: Role): ModuleContract | undefined {
+  return modules.find((m) => m.homeFor?.includes(role) && m.roles.includes(role));
 }
 
 /**
@@ -62,6 +72,15 @@ export function validateModules(modules: readonly ModuleContract[]): void {
       if (item.path !== m.basePath && !item.path.startsWith(`${m.basePath}/`)) {
         throw new Error(`Module "${m.id}": nav path "${item.path}" is outside "${m.basePath}"`);
       }
+    }
+  }
+  const homes = new Map<Role, string>();
+  for (const m of modules) {
+    for (const r of m.homeFor ?? []) {
+      if (!m.roles.includes(r)) throw new Error(`Module "${m.id}": homeFor role "${r}" cannot open the module`);
+      const other = homes.get(r);
+      if (other) throw new Error(`Modules "${other}" and "${m.id}" are both Home for "${r}"`);
+      homes.set(r, m.id);
     }
   }
   for (const a of modules) {

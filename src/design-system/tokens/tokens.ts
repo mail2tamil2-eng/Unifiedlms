@@ -29,6 +29,13 @@ export const color = {
   'danger-strong': '#b91c1c',
   'warning-strong': '#b45309',
   'success-strong': '#15803d',
+  'chart-blue': '#2563eb',
+  'chart-green': '#059669',
+  'chart-amber': '#d97706',
+  'chart-violet': '#8b5cf6',
+  'chart-neutral': '#9ca3af',
+  'chart-red': '#dc2626',
+  'chart-track': '#e5e7eb',
 } as const;
 
 export const brand = {

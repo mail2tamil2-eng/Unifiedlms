@@ -109,7 +109,7 @@ test.describe('AI Credits — other roles', () => {
   test('roles outside the module are kept out', async ({ page }) => {
     await asDemoRole(page, 'learner');
     await page.goto('/ai-credits');
-    await expect(page).toHaveURL(/\/$/);
+    await expect(page).toHaveURL(/\/dashboard$/); // the learner's Home (D-25)
     await expect(nav(page).getByRole('button', { name: /Credit/ })).toHaveCount(0);
   });
 });

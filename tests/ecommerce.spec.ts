@@ -48,7 +48,7 @@ test.describe('Tenant Admin', () => {
 
   test('cannot open the learner store', async ({ page }) => {
     await page.goto('/store/cart');
-    await expect(page).toHaveURL('/');
+    await expect(page).toHaveURL('/dashboard'); // the role's Home (D-25)
   });
 });
 
@@ -66,7 +66,7 @@ test.describe('Learner', () => {
 
   test('cannot open the admin screens', async ({ page }) => {
     await page.goto('/admin/commerce/pricing');
-    await expect(page).toHaveURL('/');
+    await expect(page).toHaveURL('/dashboard'); // the role's Home (D-25)
   });
 
   test('buys a course end to end; cart and order persist under axle-ecommerce-v1; admin sees the order', async ({ page }) => {

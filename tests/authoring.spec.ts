@@ -43,7 +43,7 @@ test.describe('Content Authoring — pages and access', () => {
   test('roles outside the module are kept out', async ({ page }) => {
     await withSession(page, ADMIN_SESSION);
     await page.goto('/authoring/courses');
-    await expect(page).toHaveURL(/\/$/);
+    await expect(page).toHaveURL(/\/dashboard$/); // the role's Home (D-25)
     await expect(page.getByRole('navigation').getByRole('button', { name: 'Course Authoring' })).toHaveCount(0);
   });
 

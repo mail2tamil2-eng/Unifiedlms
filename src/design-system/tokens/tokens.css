@@ -46,6 +46,17 @@
   --color-warning-strong: #b45309;
   --color-success-strong: #15803d;
 
+  /* Data visualisation (D-26). Categorical order: blue, green, amber, violet; checked with the
+     palette validator (colour-blind and normal-vision separation, 3:1 against white).
+     Neutral is "not started"/"other". Red is the at-risk status only, always shown with a label. */
+  --color-chart-blue: #2563eb;
+  --color-chart-green: #059669;
+  --color-chart-amber: #d97706;
+  --color-chart-violet: #8b5cf6;
+  --color-chart-neutral: #9ca3af;
+  --color-chart-red: #dc2626;
+  --color-chart-track: #e5e7eb;
+
   /* Brand scales (from the logo). Navy 700 and orange 400/500 are the logo colours.
      Use for brand moments (logo, slides, illustrations), not for UI actions. */
   --color-brand-navy-50: #eef4fb;
