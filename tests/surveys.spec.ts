@@ -117,3 +117,89 @@ test('My Surveys is for learners only', async ({ page }) => {
   await page.goto('/surveys');
   await expect(page).toHaveURL(/\/dashboard$/);
 });
+
+test.describe('Org Admin: Survey Management', () => {
+  test.beforeEach(async ({ page }) => asDemoRole(page, 'tenant_admin'));
+
+  test('lists, filters, duplicates and deletes surveys', async ({ page }) => {
+    const errors = trackErrors(page);
+    await page.goto('/admin/surveys');
+    await expect(page.getByRole('heading', { name: 'Survey Management', level: 1 })).toBeVisible();
+    const list = page.getByRole('list', { name: 'Surveys' });
+    await expect(list.getByRole('listitem')).toHaveCount(5);
+    await expect(page.getByText('Showing 1 to 5 of 8 surveys')).toBeVisible();
+
+    await page.getByLabel('Status').selectOption('closed');
+    await expect(list.getByRole('listitem')).toHaveCount(2);
+    await page.getByLabel('Status').selectOption('all');
+    await page.getByRole('searchbox', { name: 'Search surveys' }).fill('onboarding');
+    await expect(list.getByRole('listitem')).toHaveCount(1);
+
+    await page.getByRole('button', { name: 'Duplicate Onboarding Experience Survey' }).click();
+    await expect(page.getByText('Survey duplicated successfully')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Onboarding Experience Survey (Copy)' })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Delete Onboarding Experience Survey (Copy)' }).click();
+    await page.getByRole('dialog', { name: 'Delete survey?' }).getByRole('button', { name: 'Delete' }).click();
+    await expect(page.getByText('Survey deleted successfully')).toBeVisible();
+    await expect(list.getByRole('listitem')).toHaveCount(1);
+
+    await page.reload();
+    await page.getByRole('searchbox', { name: 'Search surveys' }).fill('onboarding');
+    await expect(list.getByRole('listitem')).toHaveCount(1);
+    errors.expectNone();
+  });
+
+  test('templates tab', async ({ page }) => {
+    await page.goto('/admin/surveys');
+    await page.getByRole('tab', { name: /Templates/ }).click();
+    await expect(page).toHaveURL(/view=templates/);
+    await expect(page.getByRole('heading', { name: 'Default Training Need Analysis Template' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Use Template: Default Training Need Analysis Template' })).toBeVisible();
+  });
+
+  test('details show the chosen survey; both exports download the CSV', async ({ page }) => {
+    const errors = trackErrors(page);
+    await page.goto('/admin/surveys');
+    await page.getByRole('link', { name: 'Post-Training Feedback' }).click();
+    await expect(page).toHaveURL(/\/admin\/surveys\/4$/);
+    await expect(page.getByRole('heading', { name: 'Post-Training Feedback', level: 1 })).toBeVisible();
+    await expect(page.getByText('100%')).toBeVisible();
+    await expect(page.getByRole('heading', { name: '1. Which area do you feel you need the most training in?' })).toBeVisible();
+
+    const [exported] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Export Results' }).click()]);
+    expect(exported.suggestedFilename()).toBe('Post-Training_Feedback_responses.csv');
+    await expect(page.getByText('Exported successfully')).toBeVisible();
+
+    await page.getByRole('tab', { name: 'Individual Responses' }).click();
+    await expect(page.getByText('Showing 1 to 5 of 7 responses')).toBeVisible();
+    await page.getByRole('searchbox', { name: 'Search respondent' }).fill('anon');
+    await expect(page.getByText('ANON-0089')).toBeVisible();
+    await expect(page.getByText('Sarah Johnson')).toHaveCount(0);
+    const [csv] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download CSV' }).click()]);
+    const text = await (await import('node:fs/promises')).readFile(await csv.path(), 'utf8');
+    expect(text.split('\n')).toHaveLength(4);
+    errors.expectNone();
+  });
+
+  test('a survey without responses says so', async ({ page }) => {
+    await page.goto('/admin/surveys/2');
+    await expect(page.getByRole('heading', { name: 'Technical Skills Assessment', level: 1 })).toBeVisible();
+    await expect(page.getByText('No responses yet')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Export Results' })).toBeDisabled();
+  });
+
+  for (const path of ['/admin/surveys', '/admin/surveys/1']) {
+    test(`${path} has no axe violations`, async ({ page }) => {
+      await page.goto(path);
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      expect(await axeViolations(page)).toEqual([]);
+    });
+  }
+});
+
+test('learners cannot open Survey Management', async ({ page }) => {
+  await asDemoRole(page, 'learner');
+  await page.goto('/admin/surveys');
+  await expect(page).toHaveURL(/\/dashboard$/);
+});

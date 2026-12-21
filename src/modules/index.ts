@@ -5,10 +5,10 @@ import { aiCreditsModule } from './ai-credits';
 import { authoringModule } from './authoring';
 import { dashboardsModule } from './dashboards';
 import { ecommerceAdminModule, storeModule } from './ecommerce';
-import { mySurveysModule } from './surveys';
+import { mySurveysModule, surveyAdminModule } from './surveys';
 
 /** Migrated modules, in sidebar order. Each is added here when its phase lands. */
-const migrated: readonly ModuleContract[] = [dashboardsModule, authoringModule, ecommerceAdminModule, storeModule, mySurveysModule, aiCoachModule, aiCreditsModule];
+const migrated: readonly ModuleContract[] = [dashboardsModule, authoringModule, ecommerceAdminModule, storeModule, surveyAdminModule, mySurveysModule, aiCoachModule, aiCreditsModule];
 
 /** The test fixture is only included when Playwright starts the dev server (removed from normal builds). */
 export const modules: readonly ModuleContract[] =
