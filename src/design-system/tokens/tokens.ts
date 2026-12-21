@@ -35,6 +35,7 @@ export const color = {
   'chart-violet': '#8b5cf6',
   'chart-neutral': '#9ca3af',
   'chart-red': '#dc2626',
+  'chart-warning': '#f59e0b',
   'chart-track': '#e5e7eb',
 } as const;
 

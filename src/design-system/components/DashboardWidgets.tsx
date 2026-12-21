@@ -160,7 +160,7 @@ export function StatTileGrid({ columns = 3, children, className }: { columns?: 2
 /** Small solid alert pill ("83 Mandatory Courses", "30 Not enrolled User"). */
 export function AlertFlag({ icon: Icon, tone = 'orange', children }: { icon: LucideIcon; tone?: 'orange' | 'red'; children: ReactNode }) {
   return (
-    <span className={cn('mt-3 inline-flex items-center gap-1.5 rounded px-2 py-1 text-xs font-semibold text-white', tone === 'orange' ? 'bg-accent-strong' : 'bg-danger-strong')}>
+    <span className={cn('mt-3 inline-flex self-start items-center gap-1.5 rounded px-2 py-1 text-xs font-semibold text-white', tone === 'orange' ? 'bg-accent-strong' : 'bg-danger-strong')}>
       <Icon aria-hidden className="size-3.5" />
       {children}
     </span>

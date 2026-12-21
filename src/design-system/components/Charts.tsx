@@ -22,6 +22,7 @@ export const chartColor = {
   violet: 'var(--color-chart-violet)',
   neutral: 'var(--color-chart-neutral)',
   red: 'var(--color-chart-red)',
+  warning: 'var(--color-chart-warning)',
   track: 'var(--color-chart-track)',
 } as const;
 

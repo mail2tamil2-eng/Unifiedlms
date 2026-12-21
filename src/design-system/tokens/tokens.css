@@ -55,6 +55,7 @@
   --color-chart-violet: #8b5cf6;
   --color-chart-neutral: #9ca3af;
   --color-chart-red: #dc2626;
+  --color-chart-warning: #f59e0b; /* "needs attention" status, between green and red (validated as a set) */
   --color-chart-track: #e5e7eb;
 
   /* Brand scales (from the logo). Navy 700 and orange 400/500 are the logo colours.

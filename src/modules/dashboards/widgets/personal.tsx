@@ -83,9 +83,9 @@ const hourTypes: Record<LearningHours['byType'][number]['type'], { icon: LucideI
   Virtual: { icon: Video, color: chartColor.amber, tint: 'bg-amber-50 text-amber-700', border: 'border-l-amber-600' },
 };
 
-export function LearningHoursCard({ hours, title = 'Learning Hours' }: { hours: LearningHours; title?: string }) {
+export function LearningHoursCard({ hours, title = 'Learning Hours', headingLevel }: { hours: LearningHours; title?: string; headingLevel?: 2 | 3 }) {
   return (
-    <Card title={title}>
+    <Card title={title} headingLevel={headingLevel}>
       <p className="m-0 mb-4 text-2xl font-bold text-fg">{hours.total}</p>
       <SegmentBar
         label={`${title} by type, in hours`}

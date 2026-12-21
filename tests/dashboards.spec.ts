@@ -80,3 +80,31 @@ test.describe('Role dashboards — Dashboard tab', () => {
     });
   }
 });
+
+test.describe('Trainer — Training Analytics', () => {
+  test('the tab shows the three Figma sections with their values and no WCAG 2.2 AA violations', async ({ page }) => {
+    const errors = trackErrors(page);
+    await asDemoRole(page, 'trainer');
+    await page.goto('/dashboard');
+    const tabs = page.getByRole('navigation', { name: 'Dashboard pages' });
+    await expect(tabs.getByRole('link')).toHaveText(['Dashboard', 'Training Analytics']);
+    await tabs.getByRole('link', { name: 'Training Analytics' }).click();
+    await expect(page).toHaveURL('/dashboard/training-analytics');
+    await expect(tabs.getByRole('link', { name: 'Training Analytics' })).toHaveAttribute('aria-current', 'page');
+    for (const section of ['E-Learning Courses', 'ILT Trainings', 'My Mentees']) {
+      await expect(page.getByRole('heading', { level: 2, name: section })).toBeVisible();
+    }
+    await expect(page.getByRole('img', { name: 'Course completion progress: Completed 78, In Progress 24, Not Started 18' })).toBeVisible();
+    await expect(page.getByRole('img', { name: /Mentees by completion\. On Track 45, Needs Attention 28, At Risk 12/ })).toBeVisible();
+    await expect(page.getByText('83 Mandatory Courses')).toBeVisible();
+    expect(await axeViolations(page)).toEqual([]);
+    errors.expectNone();
+  });
+
+  test('other roles do not get the tab and are sent Home from its URL', async ({ page }) => {
+    await asDemoRole(page, 'learner');
+    await page.goto('/dashboard/training-analytics');
+    await expect(page).toHaveURL('/dashboard');
+    await expect(page.getByRole('navigation', { name: 'Dashboard pages' })).toHaveCount(0);
+  });
+});

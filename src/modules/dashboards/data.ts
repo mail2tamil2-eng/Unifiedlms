@@ -101,3 +101,37 @@ export const mySkills: SkillsSummary = {
   notStarted: 4,
   nextRoleReady: { ready: 9, total: 15 },
 };
+
+/* ── Trainer: Training Analytics tab ── */
+
+export const assignedCourses = { total: 120, active: 184, hidden: 16, upcoming: 45, expired: 18, mandatory: 83 };
+
+export const trainerCompletion = { completed: 78, inProgress: 24, notStarted: 18 };
+
+export const courseLearningHours = { eLearning: 156 };
+
+export const trainerCoursesAtRisk = { expiring: 12, overdue: 8, nonEnrolled: 24 };
+
+export const trainerIlt = { completed: 45, upcoming: 12, hidden: 45, totalTrainings: 14 };
+
+export const attendance = { pending: 14, completed: 8 };
+
+/**
+ * ILT training effort. The per-type split is not given in the design; the bars show completed
+ * hours at about half of assigned for both Classroom and Virtual, so that share is used.
+ */
+export const iltEffort = {
+  completedHours: 162,
+  assignedHours: 230,
+  byType: [
+    { type: 'Classroom', completedShare: 50 },
+    { type: 'Virtual', completedShare: 50 },
+  ],
+} as const;
+
+export const mentees = { total: 32, active: 22, inactive: 8 };
+
+export const menteesAtRisk = { idle: 6, overdue: 9, nonEnrolled: 14 };
+
+/** Learning pulse: learners by completion band. Same values in the Trainer and Reporting Manager frames. */
+export const learningPulse = { onTrack: 45, needsAttention: 28, atRisk: 12 };

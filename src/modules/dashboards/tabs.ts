@@ -5,13 +5,20 @@ export const BASE = '/dashboard';
 
 export const dashboardPaths = {
   home: BASE,
+  trainingAnalytics: `${BASE}/training-analytics`,
 } as const;
+
+/** Roles that may open each extra tab. */
+export const tabRoles = {
+  trainingAnalytics: ['trainer'],
+} as const satisfies Record<string, readonly Role[]>;
 
 /**
  * Page tabs per role, as in the Figma frames. "My Courses" is left out until the learner course
  * pages are migrated (Phase 10, D-25). A role with only one tab shows no tab row.
  */
-export function tabsFor(_role: Role): PageTab[] {
+export function tabsFor(role: Role): PageTab[] {
   const tabs: PageTab[] = [{ label: 'Dashboard', to: BASE, end: true }];
+  if ((tabRoles.trainingAnalytics as readonly Role[]).includes(role)) tabs.push({ label: 'Training Analytics', to: dashboardPaths.trainingAnalytics });
   return tabs;
 }
