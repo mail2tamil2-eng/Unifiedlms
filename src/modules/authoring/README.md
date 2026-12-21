@@ -12,6 +12,8 @@ features on top (D-20, D-23, D-24).
 | Create Course and editor | `/authoring/courses/new` | Course details form → Generate Course → editor (sidebar outline, slide canvas, slide settings, template/theme, preview, publish). Workspace mode (D-21) |
 | Edit course | `/authoring/courses/:courseId/edit` | Reopens the course's saved editor state; courses without one open the form with their name. Workspace mode |
 | Translations | `/authoring/courses/:courseId/translations` | Publication gate, translate, review and approve, SCORM package per language |
+| AI Course Generator (Phase 10a, code.zip) | `/authoring/ai-course-generator` | Course details → topic outline → generated course (edit, AI edit, preview, delete) → publish. D-29 |
+| AI Quiz Generator (Phase 10a, code.zip) | `/authoring/ai-quiz-generator` | Source text, file or course file → token notice → questions (edit, delete, translate to more languages) → question bank / add to course; generation history. D-29 |
 
 Role: Course Creator. Data is the source mock data and stays in `localStorage` under the source keys
 (`authoring-courses-v1` for courses, plus the translation workspace's per-course keys). There is no backend:
@@ -75,6 +77,8 @@ None of this was reachable from the UI.
   because they drive an older wizard.
 - `tests/authoring-translation.spec.ts`: the source's publication-gate and translated-preview tests, ported
   with new paths.
+- `tests/authoring-generators.spec.ts`: the AI Course Generator (details, outline, course, delete confirm,
+  publish, start over) and AI Quiz Generator (token notice, generate, delete selected, translate, history), with axe.
 - Storybook: `Modules/Content Authoring`.
 
-See DECISIONS.md D-20, D-21, D-22.
+See DECISIONS.md D-20, D-21, D-22, D-29.

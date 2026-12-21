@@ -4,6 +4,8 @@ export const authoringPaths = {
   dashboard: AUTHORING_BASE,
   courses: `${AUTHORING_BASE}/courses`,
   newCourse: `${AUTHORING_BASE}/courses/new`,
+  aiCourseGenerator: `${AUTHORING_BASE}/ai-course-generator`,
+  aiQuizGenerator: `${AUTHORING_BASE}/ai-quiz-generator`,
   edit: (courseId: number) => `${AUTHORING_BASE}/courses/${courseId}/edit`,
   translations: (courseId: number) => `${AUTHORING_BASE}/courses/${courseId}/translations`,
 };

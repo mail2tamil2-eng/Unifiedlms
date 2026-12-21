@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useState } from 'react';
 import { MotionConfig } from 'motion/react';
 import { Outlet, useParams } from 'react-router';
-import { BookOpen, LayoutDashboard } from 'lucide-react';
+import { BookOpen, Brain, LayoutDashboard, Sparkles } from 'lucide-react';
 import type { ModuleContract } from '@/platform/module-contract';
 import type { ShellRouteHandle } from '@/shell/AppShell';
 import { CreateCourseModal } from './components/CreateCourseModal';
@@ -17,6 +17,14 @@ const workspace: ShellRouteHandle = { workspace: true };
 // so the dashboard and course list do not pay for them (bundle size, F-07).
 const AICreateCoursePage = lazy(() => import('./pages/AICreateCoursePage').then((m) => ({ default: m.AICreateCoursePage })));
 const TranslationsPage = lazy(() => import('./pages/TranslationsPage'));
+const AICoursePage = lazy(() => import('./pages/AICoursePage').then((m) => ({ default: m.AICoursePage })));
+const AIQuizGeneratorPage = lazy(() => import('./pages/AIQuizGeneratorPage').then((m) => ({ default: m.AIQuizGeneratorPage })));
+
+/** "Create New Course" after publishing starts over by remounting the page (the source reloaded the browser). */
+function AICourseGeneratorRoute() {
+  const [run, setRun] = useState(0);
+  return <AICoursePage key={run} onRestart={() => setRun((n) => n + 1)} />;
+}
 
 /** One editor instance per course, so switching courses starts from that course's saved draft. */
 function EditCoursePage() {
@@ -55,11 +63,15 @@ export const authoringModule: ModuleContract = {
         { path: 'courses/new', handle: workspace, element: <AICreateCoursePage key="new" /> },
         { path: 'courses/:courseId/edit', handle: workspace, element: <EditCoursePage /> },
         { path: 'courses/:courseId/translations', element: <TranslationsPage /> },
+        { path: 'ai-course-generator', element: <AICourseGeneratorRoute /> },
+        { path: 'ai-quiz-generator', element: <AIQuizGeneratorPage /> },
       ],
     },
   ],
   nav: [
     { id: 'dashboard', label: 'Dashboard', path: authoringPaths.dashboard, icon: LayoutDashboard, group: 'Content Authoring' },
     { id: 'courses', label: 'Course Authoring', path: authoringPaths.courses, icon: BookOpen, group: 'Content Authoring' },
+    { id: 'ai-quiz', label: 'AI Quiz Generator', path: authoringPaths.aiQuizGenerator, icon: Brain, group: 'Content Authoring' },
+    { id: 'ai-course', label: 'AI Course Generator', path: authoringPaths.aiCourseGenerator, icon: Sparkles, group: 'Content Authoring' },
   ],
 };
