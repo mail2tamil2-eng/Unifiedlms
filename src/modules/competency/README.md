@@ -1,7 +1,8 @@
 # Competency module
 
 Migrated in Phase 11 from `mail2tamil2-eng/competency` (canonical, D-06; commit `db4fbef`). The source was one page
-with an Administrator / Manager / Learner view switch; here each view belongs to a role. See DECISIONS.md D-30.
+with an Administrator / Manager / Learner view switch; here each view is a module for one role, and the three share
+`axle-competency-v1`. See DECISIONS.md D-30.
 
 | Page | Path | Role | Source |
 |---|---|---|---|
@@ -16,7 +17,14 @@ with an Administrator / Manager / Learner view switch; here each view belongs to
 | Proof submissions | `/team/competency/proofs` | Reporting Manager | ManagerProofs, ManagerReview (approve, reject) |
 
 The sidebar badge on Team Skill Progress counts proofs awaiting review (`badges.ts`; the source showed this from
-its header bell). XLSX export loads `exceljs` only when used. Learner screens follow (11c).
+its header bell). XLSX export loads `exceljs` only when used.
+
+| Page | Path | Role | Source |
+|---|---|---|---|
+| My Learning (skill and competency views, Submit Proof) | `/competency` | Learner | Workflows `Learning` |
+| Skill Progress Report | `/competency/report` | Learner | LearnerSkillReport |
+
+The learner picker ("Ananya R. · Sales") is the source's demo control: the session user is not linked to an employee.
 
 ## Structure
 - `source/`: the source's `src/app/competency` files, changed only where needed (imports, unused code, links,
@@ -36,4 +44,5 @@ restores it. No backend: plans, course progress and proofs are simulated.
 ## Tests
 `tests/competency.spec.ts`: tab URLs, role mapping with 1,005 employees, saving, Reset Demo Data, axe on every
 admin tab and the main dialogs, no style leakage into Surveys or E-Commerce; manager level update, CSV/XLSX
-export (the XLSX is read back), proof approval and the badge, axe on the manager screens.
+export (the XLSX is read back), proof approval and the badge, axe on the manager screens; learner plan and
+report, a learner's proof reaching the manager, axe on the learner screens, and all three views at 390px.

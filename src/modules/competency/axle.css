@@ -30,3 +30,17 @@
 .cm .cm-gap-summary.below {
   color: #92400e;
 }
+/*
+ * Learner level track: levels beyond the target were faded with opacity 0.35 (text at 1.6–2.1:1). They keep a
+ * muted look through a grey background and normal-weight muted text instead, so they stay readable.
+ */
+.cm .cm-level-track > div.beyond {
+  opacity: 1;
+  background: #f3f4f6;
+}
+.cm .cm-level-track > div.beyond :is(strong, small, span) {
+  color: #526176;
+}
+.cm .cm-level-track > div.beyond strong {
+  font-weight: 600;
+}

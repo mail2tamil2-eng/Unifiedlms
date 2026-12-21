@@ -25,8 +25,9 @@ const stored = (page: Page) => page.evaluate((k) => JSON.parse(localStorage.getI
 
 test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  // Seeding runs once per tab, so pick the role here: Org Admin, or Reporting Manager in that describe block.
-  await asDemoRole(page, test.info().titlePath.includes('Reporting Manager') ? 'reporting_manager' : 'tenant_admin');
+  // Seeding runs once per tab, so pick the role here from the describe block (Org Admin by default).
+  const path = test.info().titlePath;
+  await asDemoRole(page, path.includes('Reporting Manager') ? 'reporting_manager' : path.includes('Learner') ? 'learner' : 'tenant_admin');
 });
 
 test('Org Admin opens Competency Management; each tab has its own URL', async ({ page }) => {
@@ -124,6 +125,8 @@ test('admin tabs and their main dialogs have no WCAG 2.2 AA violations', async (
   await page.goto('/admin/competency/user-levels');
   await page.locator('table tbody tr').first().getByRole('button').first().click();
   expect(await axeViolations(page), 'user level expanded').toEqual([]);
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
 test('the competency styles do not leak into other modules', async ({ page }) => {
@@ -231,5 +234,56 @@ test.describe('Reporting Manager', () => {
     expect(await axeViolations(page), 'proofs').toEqual([]);
     await page.getByRole('button', { name: 'Review proof for Ananya R.' }).click();
     expect(await axeViolations(page), 'proof review').toEqual([]);
+    await page.keyboard.press('Escape');
+    await page.setViewportSize({ width: 390, height: 844 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  });
+});
+
+/* 11c: the Learner screens. */
+test.describe('Learner', () => {
+  test('My Skills shows the learning plan and the skill progress report, each with its own URL', async ({ page }) => {
+    const errors = trackErrors(page);
+    await page.goto('/');
+    await page.getByRole('navigation').getByRole('button', { name: 'My Skills' }).click();
+    await expect(page).toHaveURL(/\/competency$/);
+    const tabs = page.getByRole('navigation', { name: 'Competency Sections' });
+    await expect(tabs.getByRole('link', { name: 'My Learning' })).toHaveAttribute('aria-current', 'page');
+    await expect(page.getByRole('heading', { name: 'Active Listening' })).toBeVisible();
+    await page.getByRole('button', { name: /Competency View/ }).click();
+    await tabs.getByRole('link', { name: 'Skill Progress Report' }).click();
+    await expect(page).toHaveURL(/\/competency\/report$/);
+    const report = page.getByRole('region', { name: 'Skill Progress Report' });
+    await expect(report).toContainText('Active Listening');
+    await page.getByLabel('Search Skill').fill('no such skill');
+    await expect(report).not.toContainText('Active Listening');
+    errors.expectNone();
+  });
+
+  test('a learner submits proof; the manager sees it on the badge and in proof submissions', async ({ page }) => {
+    await page.goto('/competency');
+    await page.getByRole('button', { name: /Submit Proof/ }).first().click();
+    const dialog = page.getByRole('dialog', { name: 'Submit Proof of Completion' });
+    await dialog.getByLabel('Certificate or Document').setInputFiles({ name: 'listening.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\n%%EOF\n') });
+    await dialog.getByRole('button', { name: 'Submit for Review' }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect.poll(async () => (await stored(page))?.workflow?.proofs?.filter((p: { status: string }) => p.status === 'Under Review').length).toBe(1);
+
+    await page.evaluate(() => localStorage.setItem('axle.platform.demo-role', JSON.stringify('reporting_manager')));
+    await page.goto('/team/competency/proofs');
+    await expect(page.getByRole('navigation').getByRole('button', { name: /Team Skill Progress/ })).toContainText('1');
+    await expect(page.getByRole('button', { name: /^Review proof for/ })).toHaveCount(1);
+  });
+
+  test('learner screens have no WCAG 2.2 AA violations', async ({ page }) => {
+    await page.goto('/competency');
+    await expect(page.getByRole('heading', { name: 'Active Listening' })).toBeVisible();
+    expect(await axeViolations(page), 'my learning').toEqual([]);
+    await page.getByRole('button', { name: /Submit Proof/ }).first().click();
+    expect(await axeViolations(page), 'submit proof').toEqual([]);
+    await page.goto('/competency/report');
+    expect(await axeViolations(page), 'report').toEqual([]);
+    await page.setViewportSize({ width: 390, height: 844 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
 });
