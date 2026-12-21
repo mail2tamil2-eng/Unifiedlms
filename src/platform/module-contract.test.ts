@@ -44,3 +44,9 @@ test('rejects two modules that are Home for the same role, or Home for a role th
   assert.throws(() => validateModules([{ ...mod('a', '/a'), homeFor: ['learner'] }, { ...mod('b', '/b'), homeFor: ['learner'] }]), /both Home for "learner"/);
   assert.throws(() => validateModules([{ ...mod('a', '/a'), homeFor: ['trainer'] }]), /cannot open the module/);
 });
+
+test('rejects base paths the app reserves (login, profile)', () => {
+  assert.throws(() => validateModules([mod('a', '/profile')]), /reserved/);
+  assert.throws(() => validateModules([mod('a', '/login/sso')]), /reserved/);
+  assert.doesNotThrow(() => validateModules([mod('a', '/profiles')]));
+});

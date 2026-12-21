@@ -4,12 +4,12 @@ One enterprise LMS built from independently developed React modules. Project rul
 Audit, plan and decisions: [`docs/`](docs/), starting with [`docs/DECISIONS.md`](docs/DECISIONS.md) and
 [`docs/MIGRATION_PLAN.md`](docs/MIGRATION_PLAN.md).
 
-**Status:** Phase 9 done (Surveys). Phase 8 added the role dashboards (Home for Site Admin, Org Admin, Trainer,
+**Status:** Phase 10 done (LMS hub remainder: AI Course and Quiz Generators, PPT/PDF to SCORM, License Info, and **Profile** at `/profile` for every role from the user menu). Phase 9 added Surveys. Phase 8 added the role dashboards (Home for Site Admin, Org Admin, Trainer,
 Reporting Manager and Learner at `/dashboard`). Migrated modules: **Surveys** (`/admin/surveys` for Org Admin: list, templates, builder and details; `/surveys` for Learner: My Surveys, take and response),
 **E-Commerce** (`/admin/commerce` for Org Admin, `/store` for Learner),
 **AI Coach** (`/ai-coach/sources` and `/ai-coach/conversations` for Org Admin and Course Creator, `/ai-coach/courses` for Learner),
 **AI Credits** (`/ai-credits` for Site Admin, Credit Manager and Org Admin; `/ai-credits/plans` and `/ai-credits/monitoring` for Site Admin) and
-**Content Authoring** (`/authoring` for Course Creator: dashboard, My Courses, the AI Create Course editor and translations).
+**Content Authoring** (`/authoring` for Course Creator: dashboard, My Courses, the AI Create Course editor, PPT/PDF to SCORM, AI Course and Quiz Generators and translations).
 
 Demo sign-in: `creator@acme.com` / `creator123` (Course Creator) or `admin@lms.com` / `admin123` (Site Admin).
 The user menu has a **Demo: view as role** control for previewing other roles; use it to open E-Commerce

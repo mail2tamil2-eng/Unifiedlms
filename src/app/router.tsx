@@ -6,6 +6,7 @@ import { AppShell } from '@/shell/AppShell';
 import { HomePage } from '@/shell/HomePage';
 import { LoginPage } from '@/shell/LoginPage';
 import { ModuleProviders } from '@/shell/ModuleProviders';
+import { ProfilePage } from '@/shell/ProfilePage';
 import { NotFoundPage, RouteErrorPage } from './ErrorPages';
 
 /**
@@ -33,6 +34,7 @@ export function buildRoutes(registered: readonly ModuleContract[]): RouteObject[
               errorElement: <RouteErrorPage />,
               children: [
                 { index: true, element: <HomePage modules={registered} /> },
+                { path: 'profile', element: <ProfilePage /> }, // every role, from the user menu (Phase 10c)
                 ...registered.map((m) => ({ path: m.basePath, element: <RequireAccess roles={m.roles} />, children: m.routes })),
                 { path: '*', element: <NotFoundPage /> },
               ],

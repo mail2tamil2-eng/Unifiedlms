@@ -60,9 +60,15 @@ export function homeModule(modules: readonly ModuleContract[], role: Role): Modu
  * entries outside their module, so route collisions (risk R-03) surface at
  * startup instead of as silently shadowed pages.
  */
+/** Paths the app itself owns, outside any module: the login page and the Profile page (Phase 10c). */
+export const RESERVED_PATHS = ['/login', '/profile'] as const;
+
 export function validateModules(modules: readonly ModuleContract[]): void {
   const ids = new Set<string>();
   for (const m of modules) {
+    if (RESERVED_PATHS.some((r) => m.basePath === r || m.basePath.startsWith(`${r}/`))) {
+      throw new Error(`Module "${m.id}": basePath "${m.basePath}" is reserved by the app`);
+    }
     if (ids.has(m.id)) throw new Error(`Duplicate module id "${m.id}"`);
     ids.add(m.id);
     if (!m.basePath.startsWith('/') || m.basePath === '/' || m.basePath.endsWith('/')) {

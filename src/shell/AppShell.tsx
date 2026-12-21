@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Outlet, useLocation, useMatches, useNavigate } from 'react-router';
-import { Eye, Home, LayoutGrid, LogOut } from 'lucide-react';
+import { Eye, Home, LayoutGrid, LogOut, UserRound } from 'lucide-react';
 import logo from '@/assets/brand/axle-korp-logo.jpg';
 import { AppHeader, AppSidebar, AppToaster, DropdownMenu, type MenuEntry, type NavGroup } from '@/design-system';
 import { ROLES, ROLE_LABELS } from '@/platform/auth/roles.ts';
@@ -88,6 +88,7 @@ export function AppShell({ modules }: { modules: readonly ModuleContract[] }) {
       onCheckedChange: () => setDemoRole(r),
     })),
     { type: 'separator' },
+    { label: 'Profile', icon: <UserRound aria-hidden />, onSelect: () => navigate('/profile') },
     {
       label: 'Sign out',
       icon: <LogOut aria-hidden />,
