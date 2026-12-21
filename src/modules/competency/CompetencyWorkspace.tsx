@@ -12,6 +12,7 @@ import { CareerProgressionConfig } from './source/CareerProgressionConfig';
 import { Learning, Reports, RoleMapping } from './source/Workflows';
 import { type WorkflowData, applyPlans, workflowSeed } from './source/workflowModel';
 import { adminTabs, learnerPaths } from './paths';
+import { notifyCompetencyChanged } from './badges';
 import './source/competency.css';
 import './source/design-system.css';
 import './source/platform-theme.css';
@@ -55,6 +56,7 @@ export function CompetencyWorkspace({ tab }: { tab: Tab }) {
     try {
       localStorage.setItem(key, JSON.stringify(next));
       setData(next);
+      notifyCompetencyChanged();
       notify.success(message);
       return true;
     } catch {
@@ -77,6 +79,7 @@ export function CompetencyWorkspace({ tab }: { tab: Tab }) {
         const updated = { ...next.data, workflow: next.work };
         localStorage.setItem(key, JSON.stringify(updated));
         setData(updated);
+        notifyCompetencyChanged();
       } catch {
         notify.error('Scheduled assignments could not be saved.');
       }
@@ -152,6 +155,7 @@ export function CompetencyWorkspace({ tab }: { tab: Tab }) {
           const fresh = { ...seed, workflow: workflowSeed };
           localStorage.setItem(key, JSON.stringify(fresh));
           setData(fresh);
+          notifyCompetencyChanged();
           setConfirmReset(false);
           notify.success('Demo data restored');
         }}

@@ -22,5 +22,6 @@ test('unknown routes show the not-found page inside the shell, with a way home',
   await expect(page.getByRole('heading', { level: 1, name: 'Page not found' })).toBeVisible();
   await expect(page.getByRole('complementary', { name: 'Main navigation' })).toBeVisible();
   await page.getByRole('link', { name: 'Go to home' }).click();
-  await expect(page).toHaveURL('/');
+  // Home is `/`, which redirects a role with a dashboard (D-25) to it; checking for `/` alone raced the redirect.
+  await expect(page).toHaveURL(/\/dashboard$/);
 });

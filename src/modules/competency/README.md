@@ -11,8 +11,12 @@ with an Administrator / Manager / Learner view switch; here each view belongs to
 | User Level Update | `/admin/competency/user-levels` | Org Admin | LearnerProgress |
 | Role Progression | `/admin/competency/role-progression` | Org Admin | CareerProgressionConfig |
 | Reports | `/admin/competency/reports` | Org Admin | AdminReports (two reports, CSV) |
+| Team Skill Progress: all reportees | `/team/competency` | Reporting Manager | ManagerProgress (CSV and XLSX export) |
+| One reportee's skills | `/team/competency/reportee?person=<id>` | Reporting Manager | ManagerProgress, ManagerReview (update level) |
+| Proof submissions | `/team/competency/proofs` | Reporting Manager | ManagerProofs, ManagerReview (approve, reject) |
 
-Manager (11b) and learner (11c) screens follow.
+The sidebar badge on Team Skill Progress counts proofs awaiting review (`badges.ts`; the source showed this from
+its header bell). XLSX export loads `exceljs` only when used. Learner screens follow (11c).
 
 ## Structure
 - `source/`: the source's `src/app/competency` files, changed only where needed (imports, unused code, links,
@@ -31,4 +35,5 @@ restores it. No backend: plans, course progress and proofs are simulated.
 
 ## Tests
 `tests/competency.spec.ts`: tab URLs, role mapping with 1,005 employees, saving, Reset Demo Data, axe on every
-admin tab and the main dialogs, and no style leakage into Surveys or E-Commerce.
+admin tab and the main dialogs, no style leakage into Surveys or E-Commerce; manager level update, CSV/XLSX
+export (the XLSX is read back), proof approval and the badge, axe on the manager screens.

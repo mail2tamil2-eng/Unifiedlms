@@ -25,7 +25,8 @@ const stored = (page: Page) => page.evaluate((k) => JSON.parse(localStorage.getI
 
 test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await asDemoRole(page, 'tenant_admin');
+  // Seeding runs once per tab, so pick the role here: Org Admin, or Reporting Manager in that describe block.
+  await asDemoRole(page, test.info().titlePath.includes('Reporting Manager') ? 'reporting_manager' : 'tenant_admin');
 });
 
 test('Org Admin opens Competency Management; each tab has its own URL', async ({ page }) => {
@@ -148,4 +149,87 @@ test('the competency styles do not leak into other modules', async ({ page }) =>
     await expect(page.locator('main h1')).toBeVisible();
     expect(await sample(), path).toEqual(before);
   }
+});
+
+/* 11b: the Reporting Manager screens. */
+test.describe('Reporting Manager', () => {
+  const PDF = 'data:application/pdf;base64,JVBERi0xLjQKJSVFT0YK';
+  const withProof = () => ({
+    ...seed,
+    workflow: {
+      ...workflowSeed,
+      proofs: [{ id: 'p1', assignmentId: 'a1', courseId: 'c1', fileName: 'listening.pdf', document: PDF, status: 'Under Review', remarks: '', submitted: new Date().toISOString() }],
+    },
+  });
+
+  test('a manager updates one skill to a higher level only; the change is saved', async ({ page }) => {
+    const errors = trackErrors(page);
+    await page.goto('/');
+    await page.getByRole('navigation').getByRole('button', { name: /Team Skill Progress/ }).click();
+    await expect(page).toHaveURL(/\/team\/competency$/);
+    await page.getByRole('button', { name: 'View skills for Ananya R.' }).click();
+    await expect(page).toHaveURL(/\/team\/competency\/reportee\?person=/);
+    await page.getByRole('button', { name: 'Update level for Active Listening' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Update Current Level' });
+    const level = dialog.getByLabel('New Current Level');
+    await expect(level.locator('option', { hasText: 'Beginner' })).toHaveJSProperty('disabled', true);
+    await level.selectOption({ label: 'Advanced' });
+    await dialog.getByLabel('Remarks (Optional)').fill('Observed in client calls');
+    await dialog.getByRole('button', { name: 'Save Level' }).click();
+    await expect(dialog).toHaveCount(0);
+    const data = await stored(page);
+    expect(data.assignments.find((a: { id: string }) => a.id === 'a1').current).toBe('l2');
+    expect(data.assignments.find((a: { id: string }) => a.id === 'a2').current).toBe(seed.assignments[1].current);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/team\/competency$/);
+    errors.expectNone();
+  });
+
+  test('the team report exports CSV and XLSX with the same records', async ({ page }) => {
+    await page.goto('/team/competency');
+    await page.getByRole('button', { name: 'Export' }).click();
+    const csvDownload = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Export CSV' }).click();
+    const csv = readFileSync(await (await csvDownload).path(), 'utf8');
+    await page.getByRole('button', { name: 'Export' }).click();
+    const xlsxDownload = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Export XLSX' }).click();
+    const xlsx = await xlsxDownload;
+    expect(xlsx.suggestedFilename()).toBe('team-skill-progress-detailed.xlsx');
+    const { default: ExcelJS } = await import('exceljs');
+    const book = new ExcelJS.Workbook();
+    await book.xlsx.readFile(await xlsx.path());
+    const sheet = book.getWorksheet('Team Skill Progress')!;
+    const csvRows = csv.trim().split(/\r?\n/).length;
+    expect(sheet.rowCount).toBe(csvRows);
+    expect(String(sheet.getRow(2).getCell(1).value)).toContain('Ananya');
+  });
+
+  test('a proof awaiting review shows on the sidebar badge; the manager approves it', async ({ page }) => {
+    await page.goto('/team/competency');
+    await page.evaluate(([k, d]) => localStorage.setItem(k, JSON.stringify(d)), [STORE, withProof()] as const);
+    await page.reload();
+    await expect(page.getByRole('navigation').getByRole('button', { name: /Team Skill Progress/ })).toContainText('1');
+    await page.getByRole('link', { name: 'Proof Submissions' }).click();
+    await expect(page).toHaveURL(/\/team\/competency\/proofs$/);
+    await page.getByRole('button', { name: 'Review proof for Ananya R.' }).click();
+    await page.getByRole('button', { name: 'Approve Proof' }).first().click();
+    await expect.poll(async () => (await stored(page)).workflow.proofs[0].status).toBe('Approved');
+    await expect(page.getByRole('navigation').getByRole('button', { name: /Team Skill Progress/ })).not.toContainText('1');
+  });
+
+  test('manager screens have no WCAG 2.2 AA violations', async ({ page }) => {
+    await page.goto('/team/competency');
+    await page.evaluate(([k, d]) => localStorage.setItem(k, JSON.stringify(d)), [STORE, withProof()] as const);
+    await page.reload();
+    expect(await axeViolations(page), 'overview').toEqual([]);
+    await page.getByRole('button', { name: 'View skills for Ananya R.' }).click();
+    expect(await axeViolations(page), 'reportee').toEqual([]);
+    await page.getByRole('button', { name: 'Update level for Active Listening' }).click();
+    expect(await axeViolations(page), 'update level').toEqual([]);
+    await page.goto('/team/competency/proofs');
+    expect(await axeViolations(page), 'proofs').toEqual([]);
+    await page.getByRole('button', { name: 'Review proof for Ananya R.' }).click();
+    expect(await axeViolations(page), 'proof review').toEqual([]);
+  });
 });

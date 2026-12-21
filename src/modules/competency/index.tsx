@@ -1,15 +1,18 @@
 import { lazy, Suspense } from 'react';
 import { Outlet } from 'react-router';
-import { Layers } from 'lucide-react';
+import { Layers, Users } from 'lucide-react';
 import type { ModuleContract } from '@/platform/module-contract';
-import { ADMIN_BASE } from './paths';
+import { useCompetencyBadges } from './badges';
+import { ADMIN_BASE, TEAM_BASE } from './paths';
 
 /**
  * Competency (source: `mail2tamil2-eng/competency`, D-06; Phase 11, D-30). The source's single page with an
  * Administrator / Manager / Learner view switch becomes modules per role sharing `axle-competency-v1`:
- * Competency Management under /admin/competency for the Org Admin (11a).
+ * Competency Management under /admin/competency for the Org Admin (11a) and Team Skill Progress under
+ * /team/competency for the Reporting Manager (11b).
  */
 const AdminCompetencyPage = lazy(() => import('./pages/AdminCompetencyPage'));
+const TeamCompetencyPage = lazy(() => import('./pages/TeamCompetencyPage'));
 
 function ModuleRoot() {
   return (
@@ -38,4 +41,24 @@ export const competencyAdminModule: ModuleContract = {
     },
   ],
   nav: [{ id: 'competency-management', label: 'Competency Management', path: ADMIN_BASE, icon: Layers, group: 'Competency' }],
+};
+
+export const competencyTeamModule: ModuleContract = {
+  id: 'competency-team',
+  title: 'Team Skill Progress',
+  basePath: TEAM_BASE,
+  roles: ['reporting_manager'],
+  routes: [
+    {
+      element: <ModuleRoot />,
+      children: [
+        { index: true, element: <TeamCompetencyPage /> },
+        { path: 'reportee', element: <TeamCompetencyPage /> },
+        { path: 'proofs', element: <TeamCompetencyPage /> },
+      ],
+    },
+  ],
+  nav: [{ id: 'team-skill-progress', label: 'Team Skill Progress', path: TEAM_BASE, icon: Users, group: 'Competency' }],
+  // The source header's bell told managers how many proofs await review; here it is a sidebar badge.
+  useNavBadges: useCompetencyBadges,
 };
