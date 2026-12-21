@@ -4,8 +4,9 @@ One enterprise LMS built from independently developed React modules. Project rul
 Audit, plan and decisions: [`docs/`](docs/), starting with [`docs/DECISIONS.md`](docs/DECISIONS.md) and
 [`docs/MIGRATION_PLAN.md`](docs/MIGRATION_PLAN.md).
 
-**Status:** Phase 8 done (role dashboards from the Figma New Dashboard: Home for Site Admin, Org Admin, Trainer,
-Reporting Manager and Learner at `/dashboard`, with Report, Training Analytics, My Team and Team Report). Migrated modules: **E-Commerce** (`/admin/commerce` for Org Admin, `/store` for Learner),
+**Status:** Phase 9 done (Surveys). Phase 8 added the role dashboards (Home for Site Admin, Org Admin, Trainer,
+Reporting Manager and Learner at `/dashboard`). Migrated modules: **Surveys** (`/admin/surveys` for Org Admin: list, templates, builder and details; `/surveys` for Learner: My Surveys, take and response),
+**E-Commerce** (`/admin/commerce` for Org Admin, `/store` for Learner),
 **AI Coach** (`/ai-coach/sources` and `/ai-coach/conversations` for Org Admin and Course Creator, `/ai-coach/courses` for Learner),
 **AI Credits** (`/ai-credits` for Site Admin, Credit Manager and Org Admin; `/ai-credits/plans` and `/ai-credits/monitoring` for Site Admin) and
 **Content Authoring** (`/authoring` for Course Creator: dashboard, My Courses, the AI Create Course editor and translations).

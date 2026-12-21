@@ -12,6 +12,7 @@ import { ADMIN_BASE, LEARNER_BASE } from './paths';
  */
 const SurveyManagementPage = lazy(() => import('./pages/admin/SurveyManagementPage'));
 const SurveyDetailsPage = lazy(() => import('./pages/admin/SurveyDetailsPage'));
+const SurveyBuilderPage = lazy(() => import('./pages/admin/SurveyBuilderPage'));
 const MySurveysPage = lazy(() => import('./pages/learner/MySurveysPage'));
 const TakeSurveyPage = lazy(() => import('./pages/learner/TakeSurveyPage'));
 const SurveyResponsePage = lazy(() => import('./pages/learner/SurveyResponsePage'));
@@ -35,7 +36,9 @@ export const surveyAdminModule: ModuleContract = {
       element: <ModuleRoot />,
       children: [
         { index: true, element: <SurveyManagementPage /> },
+        { path: 'new', element: <SurveyBuilderPage /> },
         { path: ':id', element: <SurveyDetailsPage /> },
+        { path: ':id/edit', element: <SurveyBuilderPage /> },
       ],
     },
   ],

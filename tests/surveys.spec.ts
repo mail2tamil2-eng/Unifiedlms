@@ -189,7 +189,123 @@ test.describe('Org Admin: Survey Management', () => {
     await expect(page.getByRole('button', { name: 'Export Results' })).toBeDisabled();
   });
 
-  for (const path of ['/admin/surveys', '/admin/surveys/1']) {
+  test('builder: settings checks, audience with an exclusion, questions, schedule', async ({ page }) => {
+    const errors = trackErrors(page);
+    await page.goto('/admin/surveys');
+    await page.getByRole('button', { name: 'Create Survey' }).click();
+    await expect(page).toHaveURL(/\/admin\/surveys\/new$/);
+    await expect(page.getByRole('heading', { name: 'Create New Survey', level: 1 })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Next: Add Questions' }).click();
+    await expect(page.getByText('Survey title is required')).toBeVisible();
+    await expect(page.getByText('Start date is required')).toBeVisible();
+    await expect(page.getByLabel(/Survey Title/)).toBeFocused();
+
+    await page.getByLabel(/Survey Title/).fill('Engineering Pulse');
+    await page.getByLabel(/Start Date & Time/).fill('2030-03-10');
+    await page.getByLabel(/End Date & Time/).fill('2030-03-01');
+    await page.getByRole('button', { name: 'Next: Add Questions' }).click();
+    await expect(page.getByText('End date must be after start date')).toBeVisible();
+    await page.getByLabel(/End Date & Time/).fill('2030-03-20');
+
+    await page.getByRole('tab', { name: /Department/ }).click();
+    await page.getByRole('group', { name: 'Select Departments' }).getByLabel('Engineering').check();
+    await expect(page.getByText('1 dept')).toBeVisible();
+    await page.getByRole('button', { name: /Select learners to exclude/ }).click();
+    await page.getByRole('searchbox', { name: 'Search learners to exclude' }).fill('sarah');
+    await expect(page.getByText('This person is not in the selected target audience')).toBeVisible();
+    await page.getByRole('searchbox', { name: 'Search learners to exclude' }).fill('michael');
+    await page.getByRole('group', { name: 'Learners to exclude' }).getByLabel(/Michael Chen/).check();
+    await expect(page.getByText('1 learner(s) will not receive this survey')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Next: Add Questions' }).click();
+    await expect(page.getByText('Step 2 of 2 · Questions')).toBeVisible();
+    await expect(page.getByText('No questions yet')).toBeVisible();
+    await page.getByRole('button', { name: 'Schedule Survey' }).click();
+    await expect(page.getByText('Please add at least one question')).toBeVisible();
+
+    for (const type of ['Multiple Choice (Single)', 'Rating Scale']) {
+      await page.getByRole('button', { name: 'Add Question' }).click();
+      await page.getByRole('menuitem', { name: 'Add Question' }).click();
+      await page.getByRole('dialog', { name: 'Choose Question Type' }).getByRole('button', { name: type }).click();
+    }
+    await expect(page.getByLabel('Question 2 title')).toBeVisible();
+    await page.getByLabel('Question 1 title').fill('How would you rate this sprint?');
+    await page.getByLabel('Question 2 title').fill('Which area needs most help?');
+    await page.getByRole('textbox', { name: 'Option 1', exact: true }).fill('Testing');
+    await page.getByRole('textbox', { name: 'Option 2', exact: true }).fill('Reviews');
+    await page.getByRole('button', { name: 'Add Option' }).click();
+    await page.getByRole('textbox', { name: 'Option 3', exact: true }).fill('Planning');
+    await page.getByRole('button', { name: 'Delete option 3' }).click();
+    await expect(page.getByRole('textbox', { name: 'Option 3', exact: true })).toHaveCount(0);
+
+    await page.getByRole('button', { name: 'Schedule Survey' }).click();
+    await expect(page.getByText('Survey scheduled successfully!')).toBeVisible();
+    await expect(page).toHaveURL(/\/admin\/surveys$/);
+    const item = page.getByRole('list', { name: 'Surveys' }).getByRole('listitem').first();
+    await expect(item.getByRole('link', { name: 'Engineering Pulse' })).toBeVisible();
+    await expect(item.getByText('2 Learners')).toBeVisible();
+
+    await page.reload();
+    await page.getByRole('button', { name: 'Edit Engineering Pulse' }).click();
+    await expect(page.getByLabel(/Survey Title/)).toHaveValue('Engineering Pulse');
+    await expect(page.getByText('1 learner(s) excluded')).toBeVisible();
+    await page.getByRole('button', { name: 'Next: Add Questions' }).click();
+    await expect(page.getByLabel('Question 2 title')).toHaveValue('Which area needs most help?');
+    errors.expectNone();
+  });
+
+  test('builder: a draft needs only a title', async ({ page }) => {
+    await page.goto('/admin/surveys/new');
+    await page.getByRole('button', { name: 'Save as Draft' }).click();
+    await expect(page.getByText('Survey title is required')).toBeVisible();
+    await page.getByLabel(/Survey Title/).fill('Quick draft');
+    await page.getByRole('button', { name: 'Save as Draft' }).click();
+    await expect(page.getByText('Survey saved as draft')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Quick draft' })).toBeVisible();
+  });
+
+  test('builder: edit loads survey 1 with its questions', async ({ page }) => {
+    await page.goto('/admin/surveys/1/edit');
+    await expect(page.getByRole('heading', { name: 'Edit Survey', level: 1 })).toBeVisible();
+    await expect(page.getByLabel(/Survey Title/)).not.toHaveValue('');
+    await expect(page.getByRole('tab', { name: 'All Learners' })).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('button', { name: 'Deselect All Learners' })).toBeVisible();
+    await page.getByRole('button', { name: 'Next: Add Questions' }).click();
+    await expect(page.getByLabel('Question 8 title')).toBeVisible();
+  });
+
+  test('builder: Use Template, load a template, save as template', async ({ page }) => {
+    await page.goto('/admin/surveys?view=templates');
+    await page.getByRole('button', { name: 'Use Template: Default Training Need Analysis Template' }).click();
+    await expect(page).toHaveURL(/\/admin\/surveys\/new\?template=/);
+    await expect(page.getByText(/Started from the template/)).toBeVisible();
+    await page.getByLabel(/Survey Title/).fill('My TNA copy');
+    await page.getByLabel(/Start Date & Time/).fill('2030-01-01');
+    await page.getByLabel(/End Date & Time/).fill('2030-02-01');
+    await page.getByRole('button', { name: 'Next: Add Questions' }).click();
+    await expect(page.getByLabel('Question 8 title')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Add Question' }).click();
+    await page.getByRole('menuitem', { name: 'Select from Template' }).click();
+    await page.getByRole('dialog', { name: 'Select a Template' }).getByRole('button').filter({ hasText: /feedback/i }).first().click();
+    await expect(page.getByText(/loaded$/)).toBeVisible();
+    await expect(page.getByLabel('Question 8 title')).toHaveCount(0);
+
+    await page.getByText('Save as template', { exact: true }).click();
+    await page.getByRole('button', { name: 'Save as Draft' }).click();
+    await expect(page.getByText('Also saved to Templates.')).toBeVisible();
+    await page.getByRole('tab', { name: /Templates/ }).click();
+    await expect(page.getByRole('button', { name: /^Use Template: / })).toHaveCount(2);
+    await expect(page.getByRole('button', { name: 'Use Template: Post-Training Feedback' })).toBeVisible();
+  });
+
+  test('builder: an unknown survey cannot be edited', async ({ page }) => {
+    await page.goto('/admin/surveys/999/edit');
+    await expect(page.getByText('Survey not found')).toBeVisible();
+  });
+
+  for (const path of ['/admin/surveys', '/admin/surveys/1', '/admin/surveys/new', '/admin/surveys/1/edit']) {
     test(`${path} has no axe violations`, async ({ page }) => {
       await page.goto(path);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
