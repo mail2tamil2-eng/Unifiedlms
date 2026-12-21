@@ -6,11 +6,14 @@ export const BASE = '/dashboard';
 export const dashboardPaths = {
   home: BASE,
   trainingAnalytics: `${BASE}/training-analytics`,
+  myTeam: `${BASE}/my-team`,
+  teamReport: `${BASE}/my-team/report`,
 } as const;
 
 /** Roles that may open each extra tab. */
 export const tabRoles = {
   trainingAnalytics: ['trainer'],
+  myTeam: ['reporting_manager'],
 } as const satisfies Record<string, readonly Role[]>;
 
 /**
@@ -20,5 +23,6 @@ export const tabRoles = {
 export function tabsFor(role: Role): PageTab[] {
   const tabs: PageTab[] = [{ label: 'Dashboard', to: BASE, end: true }];
   if ((tabRoles.trainingAnalytics as readonly Role[]).includes(role)) tabs.push({ label: 'Training Analytics', to: dashboardPaths.trainingAnalytics });
+  if ((tabRoles.myTeam as readonly Role[]).includes(role)) tabs.push({ label: 'My Team', to: dashboardPaths.myTeam, end: true });
   return tabs;
 }

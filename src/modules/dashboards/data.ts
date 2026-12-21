@@ -135,3 +135,74 @@ export const menteesAtRisk = { idle: 6, overdue: 9, nonEnrolled: 14 };
 
 /** Learning pulse: learners by completion band. Same values in the Trainer and Reporting Manager frames. */
 export const learningPulse = { onTrack: 45, needsAttention: 28, atRisk: 12 };
+
+/* ── Reporting Manager: My Team tab ── */
+
+export const teamSummary = { total: 85, live: 62, awaitingApproval: 8 };
+
+/** Same values in the Admin Report and My Team frames. */
+export const usersAtRisk = { idle: 142, overdue: 56, notEnrolled: 30 };
+
+export const userCompletion = { completed: 312, inProgress: 187, notStarted: 94 };
+
+export const teamCourseCompletions = { completed: 312, inProgress: 127, notStarted: 94, totalCourses: 533 };
+
+export interface TopLearner {
+  id: string;
+  name: string;
+  level: number;
+  points: number;
+}
+
+export const teamTopLearners: readonly TopLearner[] = [
+  { id: 'sarah', name: 'Sarah Johnson', level: 1, points: 2840 },
+  { id: 'mike', name: 'Mike Chen', level: 2, points: 2653 },
+  { id: 'emily', name: 'Emily Davis', level: 3, points: 2490 },
+  { id: 'hari', name: 'Hari Ram', level: 4, points: 2390 },
+];
+
+/**
+ * Team Skill Insight, wide component, Default state. The design writes "32 / 95 Users" next to
+ * "38% of team" and "53 Users with a skill gap"; 32 + 53 = 85, the team size on the same page, so 85
+ * is used. Its top-gap counts (85, 70, 60, 30) are larger than the 53 users with a gap; they are kept
+ * as designed and flagged in D-27.
+ */
+export const teamSkillInsight = {
+  attained: 32,
+  teamSize: 85,
+  gap: { inProgress: 35, notStarted: 18 },
+  notAssigned: 10,
+  topGaps: [
+    { skill: 'Objection handling', users: 85 },
+    { skill: 'Business handling', users: 70 },
+    { skill: 'KYC & regulatory compliance', users: 60 },
+    { skill: 'Customer needs analysis', users: 30 },
+  ],
+  pendingProofs: 12,
+  proofs: [
+    { id: 'p1', name: 'Sarah Johnson', skill: 'Customer needs analysis', ago: '2h ago' },
+    { id: 'p2', name: 'Mike Chen', skill: 'KYC & regulatory compliance', ago: '1d ago' },
+    { id: 'p3', name: 'Emily Davis', skill: 'Objection handling', ago: '2d ago' },
+  ],
+};
+
+/* ── Reporting Manager: Team Report ── */
+
+export interface TeamReportRow {
+  username: string;
+  name: string;
+  department: string;
+  designation: string;
+  enrolled: number;
+  completed: number;
+  seatTime: string;
+  team: string;
+}
+
+export const teamReport: readonly TeamReportRow[] = [
+  { username: 'manotest12', name: 'Mano Test', department: '-', designation: '-', enrolled: 77, completed: 12, seatTime: '1h 12m', team: '-' },
+  { username: 'prakashraj', name: 'Prakash Raj', department: 'Sales', designation: 'Executive', enrolled: 45, completed: 38, seatTime: '3h 20m', team: 'Team A' },
+  { username: 'tonymark', name: 'Tony Mark', department: 'HR', designation: 'Manager', enrolled: 62, completed: 55, seatTime: '4h 05m', team: 'Team B' },
+  { username: 'stevedev', name: 'Steve Dev', department: 'IT', designation: 'Developer', enrolled: 33, completed: 20, seatTime: '2h 45m', team: 'Team A' },
+  { username: 'logesh_k', name: 'Logesh K', department: 'Finance', designation: 'Analyst', enrolled: 28, completed: 15, seatTime: '1h 55m', team: 'Team C' },
+];

@@ -72,7 +72,13 @@ export function DataTable<T>({
         </div>
       )}
       {filters}
-      <div className="overflow-x-auto">
+      {/* Scrolls sideways on narrow screens, so it is a named tab stop that the keyboard can scroll (WCAG 2.1.1). */}
+      <div
+        className="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
+        tabIndex={0}
+        role="region"
+        aria-label={caption ?? (typeof title === 'string' ? title : 'Table')}
+      >
         <table className="w-full border-collapse" aria-busy={loading || undefined}>
           {caption && <caption className="sr-only">{caption}</caption>}
           <thead>

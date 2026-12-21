@@ -108,3 +108,45 @@ test.describe('Trainer — Training Analytics', () => {
     await expect(page.getByRole('navigation', { name: 'Dashboard pages' })).toHaveCount(0);
   });
 });
+
+test.describe('Reporting Manager — My Team and Team Report', () => {
+  test('My Team shows the Figma widgets, opens the Team Report, and both pages pass axe', async ({ page }) => {
+    const errors = trackErrors(page);
+    await asDemoRole(page, 'reporting_manager');
+    await page.goto('/dashboard');
+    const tabs = page.getByRole('navigation', { name: 'Dashboard pages' });
+    await expect(tabs.getByRole('link')).toHaveText(['Dashboard', 'My Team']);
+    await tabs.getByRole('link', { name: 'My Team' }).click();
+    await expect(page).toHaveURL('/dashboard/my-team');
+    for (const name of ['Learning Pulse', 'User At Risk', 'User Completion', 'Course Completions', 'Team Learning Hours', 'My Team Top Learners', 'Team Skill Insight']) {
+      await expect(page.getByRole('heading', { level: 2, name, exact: true })).toBeVisible();
+    }
+    await expect(page.getByRole('region', { name: 'Total Team Members' })).toContainText('85');
+    await expect(page.getByRole('img', { name: 'User completion: Completed 312, In Progress 187, Yet to Start 94' })).toBeVisible();
+    await expect(page.getByRole('list', { name: 'My team top learners' }).getByRole('listitem')).toHaveCount(4);
+    await expect(page.getByText('53 Users with a skill gap')).toBeVisible();
+    expect(await axeViolations(page)).toEqual([]);
+
+    await page.getByRole('link', { name: 'Open the team report' }).click();
+    await expect(page).toHaveURL('/dashboard/my-team/report');
+    await expect(page.getByRole('heading', { level: 1, name: 'Team Report' })).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'Dashboard pages' })).toHaveCount(0);
+    const table = page.getByRole('table', { name: "Team members' course progress" });
+    await expect(table.getByRole('row')).toHaveCount(6);
+    await expect(table.getByRole('row', { name: /tonymark Tony Mark HR Manager 62 55 4h 05m Team B/ })).toBeVisible();
+    await expect(page.getByRole('img', { name: /Courses by team member\. manotest12: Completed 12, Enrolled, not completed 65/ })).toBeVisible();
+    expect(await axeViolations(page)).toEqual([]);
+
+    await page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'My Team' }).click();
+    await expect(page).toHaveURL('/dashboard/my-team');
+    errors.expectNone();
+  });
+
+  test('other roles cannot open My Team or the Team Report', async ({ page }) => {
+    await asDemoRole(page, 'trainer');
+    for (const path of ['/dashboard/my-team', '/dashboard/my-team/report']) {
+      await page.goto(path);
+      await expect(page).toHaveURL('/dashboard');
+    }
+  });
+});

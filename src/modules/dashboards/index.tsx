@@ -9,6 +9,8 @@ import PersonalDashboard from './pages/PersonalDashboard';
 import { BASE, tabRoles, tabsFor } from './tabs';
 
 const TrainingAnalytics = lazy(() => import('./pages/TrainingAnalytics'));
+const MyTeam = lazy(() => import('./pages/MyTeam'));
+const TeamReport = lazy(() => import('./pages/TeamReport'));
 
 /** Roles with a Figma dashboard; it is their Home (D-25). Course Creator and Credit Manager keep the module list. */
 const ROLES: readonly Role[] = ['site_admin', 'tenant_admin', 'trainer', 'reporting_manager', 'learner'];
@@ -41,7 +43,17 @@ export const dashboardsModule: ModuleContract = {
           element: <RequireAccess roles={tabRoles.trainingAnalytics} />,
           children: [{ path: 'training-analytics', element: <TrainingAnalytics /> }],
         },
+        {
+          element: <RequireAccess roles={tabRoles.myTeam} />,
+          children: [{ path: 'my-team', element: <MyTeam /> }],
+        },
       ],
+    },
+    {
+      // The Team Report has no page tabs in the design.
+      path: 'my-team/report',
+      element: <RequireAccess roles={tabRoles.myTeam} />,
+      children: [{ index: true, element: <Suspense fallback={null}><TeamReport /></Suspense> }],
     },
   ],
   nav: [],
