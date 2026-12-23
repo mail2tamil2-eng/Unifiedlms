@@ -1,4 +1,5 @@
 import { useSession } from '@/platform/auth/session-context';
+import { dashboardPaths } from '../tabs';
 import {
   courseCounts,
   expiringCourses,
@@ -49,7 +50,7 @@ export default function PersonalDashboard() {
 
         {role === 'learner' && (
           <>
-            <MySkillsCard skills={mySkills} />
+            <MySkillsCard skills={mySkills} to={dashboardPaths.mySkills} />
             <ExpiringCoursesCard courses={expiringCourses} />
             <UpcomingEventsCard events={learnerEvents} />
           </>

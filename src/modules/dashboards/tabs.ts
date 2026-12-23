@@ -9,6 +9,8 @@ export const dashboardPaths = {
   report: `${BASE}/report`,
   myTeam: `${BASE}/my-team`,
   teamReport: `${BASE}/my-team/report`,
+  /** Competency's My Skills page (Phase 11). Modules don't import each other, so the URL is repeated here. */
+  mySkills: '/competency',
 } as const;
 
 /** Roles that may open each extra tab. */

@@ -25,7 +25,7 @@ Charts (`DonutChart`, `RingProgress`, `BarChart`, `LineChart`, `SegmentBar`, `Ch
 `@/design-system`, with chart colour tokens (D-26). Module-specific widgets are in `widgets/`.
 
 ## Not built yet (no destination exists; D-25)
-My Courses tab (Phase 10), the cards' open icons (except Course Completions → Team Report), Resume Course,
+My Courses tab (Phase 10), the cards' open icons (except Course Completions → Team Report and My Skills → `/competency`), Resume Course,
 Calendar, Start your first skill, View all / Review all (Competency, Phase 11), Download as Excel, Mail links, and
 the period menus (one period of sample data).
 

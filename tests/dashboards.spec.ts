@@ -51,6 +51,10 @@ test.describe('Role dashboards — Dashboard tab', () => {
     await expect(page.getByRole('img', { name: '58% of current role skills achieved' })).toBeVisible();
     await expect(page.getByRole('list', { name: 'Career path: Sales Leadership' }).locator('[aria-current="step"]')).toContainText('Sales Executive');
     await expect(page.getByText('Next role: 9 of 15 skills ready')).toBeVisible();
+    // The card opens the learner's My Skills page in Competency.
+    await page.getByRole('link', { name: 'Open My Skills' }).click();
+    await expect(page).toHaveURL('/competency');
+    await expect(page.getByRole('complementary', { name: 'Main navigation' }).getByRole('button', { name: 'My Skills' })).toHaveAttribute('aria-current', 'page');
   });
 
   test('Site Admin lands on the dashboard; Course Creator lands on the authoring dashboard (D-31)', async ({ page, browser }) => {

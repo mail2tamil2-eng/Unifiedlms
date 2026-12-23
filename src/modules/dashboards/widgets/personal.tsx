@@ -220,13 +220,14 @@ export function IltSessionTiles({ completed, upcoming, heading = true }: { compl
 
 /* ── My Skills ── */
 
-export function MySkillsCard({ skills }: { skills: SkillsSummary }) {
+/** `to`: where the card's open link goes (the learner's My Skills page). */
+export function MySkillsCard({ skills, to }: { skills: SkillsSummary; to?: string }) {
   const total = skills.achieved + skills.inProgress + skills.notStarted;
   const pct = total ? Math.round((skills.achieved / total) * 100) : 0;
   const allDone = total > 0 && skills.achieved === total;
   const notStarted = skills.achieved === 0 && skills.inProgress === 0;
   return (
-    <Card title="My Skills" subtitle="Your competency progress">
+    <Card title="My Skills" subtitle="Your competency progress" to={to} toLabel="Open My Skills">
       {skills.careerPath ? (
         <CareerPath current={skills.currentRole} {...skills.careerPath} />
       ) : (
