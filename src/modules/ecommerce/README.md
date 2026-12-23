@@ -6,7 +6,7 @@ checkout with GST, orders and tax invoices. FRD coverage and open PM questions: 
 
 | Area | Base path | Role | Module id |
 |---|---|---|---|
-| Admin: Course Pricing, Coupons, Orders, GST & Invoices, Settings, on-hold pages | `/admin/commerce` | Tenant Admin ("Org Admin") | `ecommerce-admin` |
+| Admin: Course Pricing, Coupons, Orders, GST & Invoices, Commerce Settings (sidebar label since Phase 12), on-hold pages | `/admin/commerce` | Tenant Admin ("Org Admin") | `ecommerce-admin` |
 | Learner: Browse Courses, My Cart, Checkout, Payment (simulated), My Orders | `/store` | Learner | `store` |
 
 Both areas share one store (`domain/store.tsx`), saved in localStorage under `axle-ecommerce-v1` as before.

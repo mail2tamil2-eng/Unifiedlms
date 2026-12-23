@@ -1,21 +1,21 @@
 import { lazy, Suspense, useCallback, useState } from 'react';
 import { MotionConfig } from 'motion/react';
-import { Outlet, useParams, useSearchParams } from 'react-router';
-import { BookOpen, Brain, LayoutDashboard, Sparkles } from 'lucide-react';
-import type { ModuleContract } from '@/platform/module-contract';
-import type { ShellRouteHandle } from '@/shell/AppShell';
-import { CreateCourseModal } from './components/CreateCourseModal';
+import { useParams, useSearchParams } from 'react-router';
+import { BookOpen, Brain, Sparkles } from 'lucide-react';
+import type { ModuleContract, ShellRouteHandle } from '@/platform/module-contract';
+import { SuspenseOutlet } from '@/platform/SuspenseOutlet';
 import { LicenseInfo } from './components/LicenseInfo';
 import { CourseProvider, useCourseContext } from './context/CourseContext';
-import { Dashboard } from './pages/Dashboard';
-import { CoursesPage } from './pages/CoursesPage';
 import { AUTHORING_BASE, authoringPaths } from './paths';
 import './components/CoursePresentation.css';
 
 const workspace: ShellRouteHandle = { workspace: true };
 
-// The editor and the translation workspace are most of the module's code: load them on first use
-// so the dashboard and course list do not pay for them (bundle size, F-07).
+// Every page loads on first use: the editor and the translation workspace are most of the module's code
+// (bundle size, F-07), and since Phase 12 the dashboard and course list are split out of the main bundle too.
+const Dashboard = lazy(() => import('./pages/Dashboard').then((m) => ({ default: m.Dashboard })));
+const CoursesPage = lazy(() => import('./pages/CoursesPage').then((m) => ({ default: m.CoursesPage })));
+const CreateCourseModal = lazy(() => import('./components/CreateCourseModal').then((m) => ({ default: m.CreateCourseModal })));
 const AICreateCoursePage = lazy(() => import('./pages/AICreateCoursePage').then((m) => ({ default: m.AICreateCoursePage })));
 const TranslationsPage = lazy(() => import('./pages/TranslationsPage'));
 const UploadCoursePage = lazy(() => import('./pages/UploadCoursePage').then((m) => ({ default: m.UploadCoursePage })));
@@ -47,14 +47,22 @@ function NewUploadCoursePage() {
  *  module's Provider (Phase 10b), so the header's License Info can read it too. */
 function AuthoringLayout() {
   const [createOpen, setCreateOpen] = useState(false);
+  // The modal's code loads the first time it opens; it then stays mounted so its closing animation still plays.
+  const [createLoaded, setCreateLoaded] = useState(false);
   const closeCreate = useCallback(() => setCreateOpen(false), []);
+  const openCreate = useCallback(() => {
+    setCreateLoaded(true);
+    setCreateOpen(true);
+  }, []);
   return (
     // reducedMotion="user": entrance animations drop their movement when the OS asks for less motion.
     <MotionConfig reducedMotion="user">
-      <Suspense fallback={<p role="status" className="p-8 text-sm text-fg-muted">Loading…</p>}>
-        <Outlet context={{ onCreateCourse: () => setCreateOpen(true) }} />
-      </Suspense>
-      <CreateCourseModal isOpen={createOpen} onClose={closeCreate} />
+      <SuspenseOutlet context={{ onCreateCourse: openCreate }} fallbackClassName="p-8" />
+      {createLoaded && (
+        <Suspense fallback={null}>
+          <CreateCourseModal isOpen={createOpen} onClose={closeCreate} />
+        </Suspense>
+      )}
     </MotionConfig>
   );
 }
@@ -66,6 +74,8 @@ export const authoringModule: ModuleContract = {
   roles: ['course_creator'],
   Provider: CourseProvider,
   HeaderAction: LicenseInfo,
+  // The authoring dashboard is the Course Creator's Home (Phase 12, D-31), so it has no nav entry of its own.
+  homeFor: ['course_creator'],
   routes: [
     {
       element: <AuthoringLayout />,
@@ -82,7 +92,6 @@ export const authoringModule: ModuleContract = {
     },
   ],
   nav: [
-    { id: 'dashboard', label: 'Dashboard', path: authoringPaths.dashboard, icon: LayoutDashboard, group: 'Content Authoring' },
     { id: 'courses', label: 'Course Authoring', path: authoringPaths.courses, icon: BookOpen, group: 'Content Authoring' },
     { id: 'ai-quiz', label: 'AI Quiz Generator', path: authoringPaths.aiQuizGenerator, icon: Brain, group: 'Content Authoring' },
     { id: 'ai-course', label: 'AI Course Generator', path: authoringPaths.aiCourseGenerator, icon: Sparkles, group: 'Content Authoring' },

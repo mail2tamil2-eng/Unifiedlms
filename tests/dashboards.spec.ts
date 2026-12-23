@@ -53,7 +53,7 @@ test.describe('Role dashboards — Dashboard tab', () => {
     await expect(page.getByText('Next role: 9 of 15 skills ready')).toBeVisible();
   });
 
-  test('Site Admin lands on the dashboard; Course Creator keeps the module list', async ({ page, browser }) => {
+  test('Site Admin lands on the dashboard; Course Creator lands on the authoring dashboard (D-31)', async ({ page, browser }) => {
     await withSession(page, ADMIN_SESSION);
     await page.goto('/');
     await expect(page).toHaveURL('/dashboard');
@@ -61,11 +61,14 @@ test.describe('Role dashboards — Dashboard tab', () => {
     const creator = await browser.newPage();
     await withSession(creator, CREATOR_SESSION);
     await creator.goto('/');
-    await expect(creator).toHaveURL('/');
-    await expect(creator.getByRole('heading', { name: 'Your modules' })).toBeVisible();
-    await expect(creator.getByRole('complementary', { name: 'Main navigation' }).getByRole('button', { name: 'Home', exact: true })).toHaveAttribute('aria-current', 'page');
+    await expect(creator).toHaveURL('/authoring');
+    const creatorNav = creator.getByRole('complementary', { name: 'Main navigation' });
+    await expect(creatorNav.getByRole('button', { name: 'Home', exact: true })).toHaveAttribute('aria-current', 'page');
+    await expect(creatorNav.getByRole('button', { name: 'Dashboard', exact: true })).toHaveCount(0);
+    await creatorNav.getByRole('button', { name: 'Course Authoring' }).click();
+    await expect(creatorNav.getByRole('button', { name: 'Course Authoring' })).toHaveAttribute('aria-current', 'page');
     await creator.goto('/dashboard');
-    await expect(creator).toHaveURL('/');
+    await expect(creator).toHaveURL('/authoring');
     await creator.close();
   });
 

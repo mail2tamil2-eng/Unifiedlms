@@ -8,7 +8,7 @@ questions from the course page. During an assessment the coach refuses to give a
 |---|---|---|
 | Knowledge Sources (add, edit, preview, publish, deactivate, delete) | `/ai-coach/sources` | Org Admin, Course Creator (the source's single "Admin" role) |
 | Conversation History (filters, read-only details) | `/ai-coach/conversations` | Org Admin, Course Creator |
-| My Courses (course page with the coach chat) | `/ai-coach/courses` | Learner |
+| My Courses (course page with the coach chat; sidebar label "Courses with AI Coach" since Phase 12) | `/ai-coach/courses` | Learner |
 
 `/ai-coach` sends each role to its first page. Data is saved in localStorage under `axle-ai-coach-v1`, as
 before. There is no backend: answers come from the published knowledge text (`model.ts`). PDF extraction fails

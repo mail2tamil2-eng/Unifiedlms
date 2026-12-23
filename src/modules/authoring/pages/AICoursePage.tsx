@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useId, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ConfirmDialog as DSConfirmDialog } from '@/design-system/components';
 import { motion, AnimatePresence } from 'motion/react';
 import {
@@ -10,8 +10,9 @@ import {
 } from 'lucide-react';
 import { useNavigate } from 'react-router';
 import { Breadcrumb } from '../components/Breadcrumb';
+import { useDialog } from '../components/DialogFrame';
 import { authoringPaths } from '../paths';
-import { toast } from 'sonner';
+import { notify as toast } from '@/design-system';
 
 // ─── Confirm Dialog ───────────────────────────────────────────────────────────
 
@@ -36,21 +37,6 @@ function ConfirmDialog({ open, title, message, confirmLabel = 'Delete', onConfir
       onConfirm={onConfirm}
     />
   );
-}
-
-/** Dialog semantics for the page's own pop-ups (added in the migration): Escape closes, focus moves in and back. */
-function useDialog(onClose: () => void) {
-  const ref = useRef<HTMLButtonElement>(null);
-  const titleId = useId();
-  const close = useEffectEvent(onClose); // callers pass inline functions; run the effect once per opening
-  useEffect(() => {
-    const opener = document.activeElement as HTMLElement | null;
-    ref.current?.focus();
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
-    document.addEventListener('keydown', onKey);
-    return () => { document.removeEventListener('keydown', onKey); opener?.focus?.(); };
-  }, []);
-  return { ref, titleId, dialogProps: { role: 'dialog' as const, 'aria-modal': true, 'aria-labelledby': titleId } };
 }
 
 // ─── Types ────────────────────────────────────────────────────────────────────

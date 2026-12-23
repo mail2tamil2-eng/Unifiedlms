@@ -15,19 +15,13 @@ import { AGGREGATES, RESPONDENTS } from '../../domain/seed';
 import { useSurveys } from '../../domain/store';
 import type { AggregateData, RespondentResponse } from '../../domain/types';
 import { surveyPaths } from '../../paths';
+import { downloadBlob } from '@/platform/download';
 
 const PAGE_SIZE = 5;
 const tableDate = (iso: string) => new Date(iso).toLocaleDateString('en-US', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' });
 const periodDate = (d: string) => new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 
-function download(fileName: string, text: string) {
-  const url = URL.createObjectURL(new Blob([text], { type: 'text/csv' }));
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = fileName;
-  a.click();
-  URL.revokeObjectURL(url);
-}
+const download = (fileName: string, text: string) => downloadBlob(fileName, new Blob([text], { type: 'text/csv' }));
 
 export default function SurveyDetailsPage() {
   const { id } = useParams();

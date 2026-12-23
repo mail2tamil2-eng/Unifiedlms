@@ -72,7 +72,9 @@ test.describe('AI Credits — Site Admin', () => {
     await viewAs(page, 'Credit Manager');
     await expect(page).toHaveURL(/\/ai-credits$/);
     await expect(nav(page).getByRole('button', { name: 'Plan Management' })).toHaveCount(0);
-    await expect(nav(page).getByRole('button', { name: 'Credit Management' })).toBeVisible();
+    // Credit Management is the Credit Manager's Home (D-31).
+    await expect(nav(page).getByRole('button', { name: 'Credit Management' })).toHaveCount(0);
+    await expect(nav(page).getByRole('button', { name: 'Home', exact: true })).toHaveAttribute('aria-current', 'page');
     await expect(page.getByRole('button', { name: 'Assign Tenant' })).toHaveCount(0);
   });
 });
@@ -85,13 +87,15 @@ test.describe('AI Credits — other roles', () => {
       await expect(page).toHaveURL(/\/ai-credits$/);
     }
     await expect(page.getByRole('heading', { name: 'AI Credit Management' })).toBeVisible();
+    await page.goto('/');
+    await expect(page).toHaveURL(/\/ai-credits$/);
   });
 
   test('Org Admin sees its own organisation and can inactivate the plan with a reason', async ({ page }) => {
     await asDemoRole(page, 'tenant_admin');
     await page.goto('/ai-credits/monitoring');
     await expect(page).toHaveURL(/\/ai-credits$/);
-    await expect(nav(page).getByRole('button', { name: 'AI Credits' })).toBeVisible();
+    await expect(nav(page).getByRole('button', { name: 'Credit Usage' })).toHaveAttribute('aria-current', 'page');
     await expect(page.getByRole('heading', { name: 'Sunrise Institute' })).toBeVisible();
 
     await page.getByRole('tab', { name: 'Transaction History' }).click();

@@ -50,6 +50,11 @@ export interface ModuleContract {
   homeFor?: readonly Role[];
 }
 
+/** Route `handle` a module sets on full-screen tools (D-21): the shell then hides its sidebar and header. */
+export interface ShellRouteHandle {
+  workspace?: boolean;
+}
+
 /** The module that is Home for `role`, if any. */
 export function homeModule(modules: readonly ModuleContract[], role: Role): ModuleContract | undefined {
   return modules.find((m) => m.homeFor?.includes(role) && m.roles.includes(role));

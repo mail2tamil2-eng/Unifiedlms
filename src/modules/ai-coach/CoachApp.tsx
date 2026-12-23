@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Bot, Ban, FileText, Info, Pencil, Play, Plus, Power, Search, ShieldCheck, Trash2 } from 'lucide-react';
 import { useNavigate } from 'react-router';
-import { toast } from 'sonner';
-import { Button, ConfirmDialog, DataTable, IconButton, Modal, Pagination, ProgressBar, SelectInput, StatusBadge, TextInput } from '@/design-system';
+import { Button, ConfirmDialog, DataTable, IconButton, Modal, Pagination, ProgressBar, SelectInput, StatusBadge, TextInput, notify as toast } from '@/design-system';
 import { SourceForm } from './SourceForm';
 import { SourcePreview } from './SourcePreview';
 import { Chat } from './Chat';
 import { Report } from './Report';
 import { categories, courses, courseOf, dateLabel, initialSources, initialSessions, sourceStatus, publish, type Source, type Role, type Session, type Message } from './model';
+import { PAGE_PATH, type CoachPage } from './paths';
 
 const STORE='axle-ai-coach-v1';
 type Stored = {sources:Source[];name:string;sessions:Session[]};
@@ -17,10 +17,6 @@ function readStore(): Stored {
 }
 export function SourceBadge({source}:{source:Source}) {const status=sourceStatus(source);return <StatusBadge dot status={status==='Published'?'published':status==='Draft'?'draft':status==='Failed'?'error':'neutral'}>{status}</StatusBadge>;}
 function Heading({title,description,actions}:{title:string;description:string;actions?:ReactNode}) {return <div className="page-heading"><div><h1>{title}</h1><p className="muted">{description}</p></div>{actions}</div>;}
-
-/** Pages of the module; each is a route under /ai-coach (the source switched them with component state). */
-export type CoachPage='sources'|'reports'|'courses';
-export const PAGE_PATH:Record<CoachPage,string>={sources:'/ai-coach/sources',reports:'/ai-coach/conversations',courses:'/ai-coach/courses'};
 
 /**
  * The AI Coach screens, from the source App.tsx. The Axle KORP shell now provides the sidebar, header,

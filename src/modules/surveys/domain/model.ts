@@ -2,6 +2,7 @@
  * Pure survey rules, lifted from the source pages so both halves and the unit tests share them.
  * Messages are the source's own wording.
  */
+import { toCsv } from '../../../platform/download.ts';
 import type { Answer, Answers, Assignment, Audience, Learner, Question, QuestionType, RespondentResponse, Survey } from './types.ts';
 
 export const QUESTION_TYPES: { type: QuestionType; label: string; description: string }[] = [
@@ -185,9 +186,6 @@ export const responseRate = (s: Pick<Survey, 'totalResponses' | 'targetResponses
   s.targetResponses > 0 ? Math.round((s.totalResponses / s.targetResponses) * 100) : null;
 
 /* ── CSV (SurveyDetailsPage `handleDownload`) ──────────────────────────── */
-
-export const csvCell = (c: string | number) => `"${String(c).replace(/"/g, '""')}"`;
-export const toCsv = (rows: (string | number)[][]) => rows.map((r) => r.map(csvCell).join(',')).join('\n');
 
 export const shortDate = (iso: string) =>
   new Date(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });

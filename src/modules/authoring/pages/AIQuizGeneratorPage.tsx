@@ -5,7 +5,7 @@ import { ArrowLeft, Upload, FileText, Trash2, Edit2, Check, X, Sparkles, Brain, 
 import { useNavigate } from 'react-router';
 import { Breadcrumb } from '../components/Breadcrumb';
 import { authoringPaths } from '../paths';
-import { toast } from 'sonner';
+import { notify as toast } from '@/design-system';
 
 type QuestionType = 'multiple-choice' | 'true-false' | 'both';
 type DifficultyLevel = 'easy' | 'medium' | 'hard';

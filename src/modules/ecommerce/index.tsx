@@ -1,20 +1,24 @@
-import { Navigate, Outlet, useNavigate } from 'react-router';
+import { lazy } from 'react';
+import { Navigate, useNavigate } from 'react-router';
 import { BadgePercent, BookOpen, Boxes, FileText, Home, IndianRupee, Receipt, RotateCcw, Settings, ShoppingCart, Undo2 } from 'lucide-react';
 import type { ModuleContract } from '@/platform/module-contract';
+import { SuspenseOutlet } from '@/platform/SuspenseOutlet';
 import { StoreProvider, useStore } from './domain/store';
-import { AdminOrdersPage } from './pages/admin/AdminOrdersPage';
-import { CouponManagementPage } from './pages/admin/CouponManagementPage';
-import { CoursePricingPage } from './pages/admin/CoursePricingPage';
-import { EcommerceSettingsPage } from './pages/admin/EcommerceSettingsPage';
-import { GstInvoicesPage } from './pages/admin/GstInvoicesPage';
-import { CartPage } from './pages/learner/CartPage';
-import { CataloguePage } from './pages/learner/CataloguePage';
-import { CheckoutPage } from './pages/learner/CheckoutPage';
-import { MyOrdersPage } from './pages/learner/MyOrdersPage';
-import { PaymentPage } from './pages/learner/PaymentPage';
-import { OnHoldPage } from './pages/OnHoldPage';
-import { OrderDetailsPage } from './pages/OrderDetailsPage';
 import './ecommerce.css';
+
+// Pages load on first visit, so E-Commerce ships as its own bundles (Phase 12).
+const AdminOrdersPage = lazy(() => import('./pages/admin/AdminOrdersPage').then((m) => ({ default: m.AdminOrdersPage })));
+const CouponManagementPage = lazy(() => import('./pages/admin/CouponManagementPage').then((m) => ({ default: m.CouponManagementPage })));
+const CoursePricingPage = lazy(() => import('./pages/admin/CoursePricingPage').then((m) => ({ default: m.CoursePricingPage })));
+const EcommerceSettingsPage = lazy(() => import('./pages/admin/EcommerceSettingsPage').then((m) => ({ default: m.EcommerceSettingsPage })));
+const GstInvoicesPage = lazy(() => import('./pages/admin/GstInvoicesPage').then((m) => ({ default: m.GstInvoicesPage })));
+const CartPage = lazy(() => import('./pages/learner/CartPage').then((m) => ({ default: m.CartPage })));
+const CataloguePage = lazy(() => import('./pages/learner/CataloguePage').then((m) => ({ default: m.CataloguePage })));
+const CheckoutPage = lazy(() => import('./pages/learner/CheckoutPage').then((m) => ({ default: m.CheckoutPage })));
+const MyOrdersPage = lazy(() => import('./pages/learner/MyOrdersPage').then((m) => ({ default: m.MyOrdersPage })));
+const PaymentPage = lazy(() => import('./pages/learner/PaymentPage').then((m) => ({ default: m.PaymentPage })));
+const OnHoldPage = lazy(() => import('./pages/OnHoldPage').then((m) => ({ default: m.OnHoldPage })));
+const OrderDetailsPage = lazy(() => import('./pages/OrderDetailsPage').then((m) => ({ default: m.OrderDetailsPage })));
 
 /**
  * E-Commerce (source: E-commerce repo). Two modules share one store (`axle-ecommerce-v1` in localStorage):
@@ -24,7 +28,7 @@ import './ecommerce.css';
 function ModuleRoot() {
   return (
     <div className="ecommerce-module mx-auto max-w-[1280px]">
-      <Outlet />
+      <SuspenseOutlet />
     </div>
   );
 }
@@ -57,7 +61,7 @@ export const ecommerceAdminModule: ModuleContract = {
     { id: 'coupons', label: 'Coupons', path: '/admin/commerce/coupons', icon: BadgePercent, group: 'E-Commerce' },
     { id: 'orders', label: 'Orders', path: '/admin/commerce/orders', icon: Receipt, group: 'E-Commerce' },
     { id: 'gst', label: 'GST & Invoices', path: '/admin/commerce/gst', icon: FileText, group: 'E-Commerce' },
-    { id: 'settings', label: 'Settings', path: '/admin/commerce/settings', icon: Settings, group: 'E-Commerce' },
+    { id: 'settings', label: 'Commerce Settings', path: '/admin/commerce/settings', icon: Settings, group: 'E-Commerce' },
     { id: 'bundles', label: 'Bundles', path: '/admin/commerce/on-hold/bundles', icon: Boxes, group: ON_HOLD, tag: 'On hold' },
     { id: 'refunds', label: 'Refunds', path: '/admin/commerce/on-hold/refunds', icon: RotateCcw, group: ON_HOLD, tag: 'On hold' },
     { id: 'homepage', label: 'Pre-login Homepage', path: '/admin/commerce/on-hold/homepage', icon: Home, group: ON_HOLD, tag: 'On hold' },

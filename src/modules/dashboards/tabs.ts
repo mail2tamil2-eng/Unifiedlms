@@ -1,4 +1,4 @@
-import type { PageTab } from '@/shell/PageTabs';
+import type { PageTab } from '@/platform/PageTabs';
 import type { Role } from '@/platform/auth/roles';
 
 export const BASE = '/dashboard';

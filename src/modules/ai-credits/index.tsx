@@ -1,12 +1,15 @@
-import { Navigate, Outlet, useLocation } from 'react-router';
+import { lazy } from 'react';
+import { Navigate, useLocation } from 'react-router';
 import { BookOpen, CreditCard } from 'lucide-react';
 import type { Role as AppPlatformRole } from '@/platform/auth/roles';
 import { useSession } from '@/platform/auth/session-context';
 import type { ModuleContract } from '@/platform/module-contract';
-import TenantCreditPage from './pages/TenantCreditPage';
-import PlanManagementPage from './pages/PlanManagementPage';
-import CreditMonitoringPage from './pages/CreditMonitoringPage';
+import { SuspenseOutlet } from '@/platform/SuspenseOutlet';
 import { CREDIT_ROLE, RoleContext } from './role';
+
+const TenantCreditPage = lazy(() => import('./pages/TenantCreditPage'));
+const PlanManagementPage = lazy(() => import('./pages/PlanManagementPage'));
+const CreditMonitoringPage = lazy(() => import('./pages/CreditMonitoringPage'));
 
 const BASE = '/ai-credits';
 const ROLES = Object.keys(CREDIT_ROLE) as AppPlatformRole[];
@@ -23,7 +26,7 @@ function CreditLayout() {
   if (role !== 'site-admin' && pathname.replace(/\/$/, '') !== BASE) return <Navigate to={BASE} replace />;
   return (
     <RoleContext.Provider value={{ role }}>
-      <Outlet />
+      <SuspenseOutlet />
     </RoleContext.Provider>
   );
 }
@@ -33,6 +36,8 @@ export const aiCreditsModule: ModuleContract = {
   title: 'AI Credits',
   basePath: BASE,
   roles: ROLES,
+  // Credit Management is the Credit Manager's Home (Phase 12, D-31).
+  homeFor: ['credit_manager'],
   routes: [
     {
       element: <CreditLayout />,
@@ -46,7 +51,7 @@ export const aiCreditsModule: ModuleContract = {
   ],
   nav: [
     { id: 'plans', label: 'Plan Management', path: `${BASE}/plans`, icon: BookOpen, group: 'AI Credits', roles: ['site_admin'] },
-    { id: 'credits', label: 'Credit Management', path: BASE, icon: CreditCard, group: 'AI Credits', roles: ['site_admin', 'credit_manager'] },
-    { id: 'org-credits', label: 'AI Credits', path: BASE, icon: CreditCard, group: 'AI Credits', roles: ['tenant_admin'] },
+    { id: 'credits', label: 'Credit Management', path: BASE, icon: CreditCard, group: 'AI Credits', roles: ['site_admin'] },
+    { id: 'org-credits', label: 'Credit Usage', path: BASE, icon: CreditCard, group: 'AI Credits', roles: ['tenant_admin'] },
   ],
 };

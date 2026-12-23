@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ReactNode } from 'react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
-import { CoachApp, PAGE_PATH, type CoachPage } from './CoachApp';
+import { CoachApp } from './CoachApp';
+import { PAGE_PATH, type CoachPage } from './paths';
 import { Chat } from './Chat';
 import { SourceForm } from './SourceForm';
 import { Report } from './Report';

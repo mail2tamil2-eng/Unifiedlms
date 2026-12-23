@@ -1,3 +1,5 @@
+import { downloadBlob, toCsv, UTF8_BOM } from '@/platform/download';
+
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 /** "Dec 8, 2026" */
@@ -15,10 +17,5 @@ export function fmtDateTime(iso?: string) {
 
 /** Download rows as a CSV file (quoted, UTF-8 with BOM so Excel shows ₹ correctly). */
 export function exportCsv(filename: string, header: string[], rows: (string | number)[][]) {
-  const q = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
-  const csv = [header, ...rows].map((r) => r.map(q).join(',')).join('\r\n');
-  const url = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }));
-  const a = Object.assign(document.createElement('a'), { href: url, download: filename });
-  a.click();
-  URL.revokeObjectURL(url);
+  downloadBlob(filename, new Blob([UTF8_BOM + toCsv([header, ...rows], '\r\n')], { type: 'text/csv;charset=utf-8' }));
 }

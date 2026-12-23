@@ -46,3 +46,15 @@ test('a module that is Home for the role becomes the Home entry and stays active
   // Trainer can open the module but it is not their Home.
   assert.equal(buildNav(withHome, 'trainer')[0]!.items[0]!.path, '/');
 });
+
+test('a Home module keeps its own entries, and the deeper entry wins on their pages (D-31)', () => {
+  const authoring: ModuleContract = {
+    id: 'authoring', title: 'Authoring', basePath: '/authoring', roles: ['course_creator'], routes: [], homeFor: ['course_creator'],
+    nav: [{ id: 'courses', label: 'Course Authoring', path: '/authoring/courses', group: 'Content Authoring' }],
+  };
+  const nav = buildNav([authoring], 'course_creator');
+  assert.deepEqual(nav.flatMap((g) => g.items.map((i) => i.path)), ['/authoring', '/authoring/courses']);
+  assert.equal(activeNavId(nav, '/authoring'), 'home');
+  assert.equal(activeNavId(nav, '/authoring/courses/7/edit'), 'authoring:courses');
+  assert.equal(activeNavId(nav, '/authoring/ai-quiz-generator'), 'home');
+});

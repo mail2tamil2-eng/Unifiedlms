@@ -6,7 +6,7 @@ import { Breadcrumb } from '../components/Breadcrumb';
 import { authoringPaths } from '../paths';
 import { DialogFrame } from '../components/DialogFrame';
 import { useCourseContext } from '../context/CourseContext';
-import { toast } from 'sonner';
+import { notify as toast } from '@/design-system';
 
 /**
  * PPT/PDF to SCORM (code.zip CreateCoursePage, Phase 10b, D-29): upload → global settings → slides → publish.

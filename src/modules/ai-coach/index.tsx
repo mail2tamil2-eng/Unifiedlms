@@ -1,12 +1,16 @@
+import { lazy, Suspense } from 'react';
 import { Navigate, useLocation } from 'react-router';
 import { Bot, BookOpen, MessagesSquare } from 'lucide-react';
 import { RequireAccess } from '@/platform/auth/guards';
 import type { Role as AppRole } from '@/platform/auth/roles';
 import { useSession } from '@/platform/auth/session-context';
 import type { ModuleContract } from '@/platform/module-contract';
-import { CoachApp, PAGE_PATH, type CoachPage } from './CoachApp';
+import { PageLoading } from '@/platform/SuspenseOutlet';
+import { PAGE_PATH, type CoachPage } from './paths';
 import type { Role } from './model';
 import './coach.css';
+
+const CoachApp = lazy(() => import('./CoachApp').then((m) => ({ default: m.CoachApp })));
 
 /** Role mapping (MIGRATION_PLAN §4): the source's single "Admin" role ("Unify admin roles") covers Org Admin and Course Creator. */
 const ADMIN_ROLES: readonly AppRole[] = ['tenant_admin', 'course_creator'];
@@ -24,7 +28,11 @@ function CoachRoute() {
   const { pathname } = useLocation();
   const page = PAGE_BY_PATH[pathname.replace(/\/$/, '')];
   if (!page) return null;
-  return <CoachApp role={coachRole(role)} page={page} />;
+  return (
+    <Suspense fallback={<PageLoading />}>
+      <CoachApp role={coachRole(role)} page={page} />
+    </Suspense>
+  );
 }
 
 /** Leaf routes only mark which page CoachRoute (their layout) should show. */
@@ -56,6 +64,6 @@ export const aiCoachModule: ModuleContract = {
   nav: [
     { id: 'sources', label: 'AI Coach', path: PAGE_PATH.sources, icon: Bot, group: 'AI Coach', roles: ADMIN_ROLES },
     { id: 'conversations', label: 'Conversation History', path: PAGE_PATH.reports, icon: MessagesSquare, group: 'AI Coach', roles: ADMIN_ROLES },
-    { id: 'courses', label: 'My Courses', path: PAGE_PATH.courses, icon: BookOpen, group: 'AI Coach', roles: LEARNER_ROLES },
+    { id: 'courses', label: 'Courses with AI Coach', path: PAGE_PATH.courses, icon: BookOpen, group: 'AI Coach', roles: LEARNER_ROLES },
   ],
 };

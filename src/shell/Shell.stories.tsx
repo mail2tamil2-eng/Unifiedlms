@@ -5,7 +5,7 @@ import { SessionContext, type Session } from '@/platform/auth/session-context.ts
 import { NotFoundPage } from '@/app/ErrorPages';
 import { DemoRoleBanner } from './DemoRoleBanner';
 import { LoginPage } from './LoginPage';
-import { PageTabs } from './PageTabs';
+import { PageTabs } from '@/platform/PageTabs';
 
 const signedOut: Session = {
   user: null, role: null, demoRole: null, tenant: null,

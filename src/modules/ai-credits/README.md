@@ -6,8 +6,8 @@ credits. Org Admins see their own organisation's credits and can stop future all
 
 | Page | Path | Roles |
 |---|---|---|
-| Credit Management (assign tenant, top-up, edit/change plan, activate or deactivate allocation) | `/ai-credits` | Site Admin, Credit Manager |
-| AI Credits (own organisation: balance, usage, history, inactivate plan) | `/ai-credits` | Org Admin |
+| Credit Management (assign tenant, top-up, edit/change plan, activate or deactivate allocation) | `/ai-credits` | Site Admin, Credit Manager (it is their Home since Phase 12, D-31) |
+| Credit Usage, sidebar label since Phase 12 (page title "AI Credit Management"; own organisation: balance, usage, history, inactivate plan) | `/ai-credits` | Org Admin |
 | Plan Management | `/ai-credits/plans` | Site Admin |
 | Credit Monitoring (not in the sidebar, as in the source) | `/ai-credits/monitoring` | Site Admin |
 

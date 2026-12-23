@@ -1,3 +1,4 @@
+import { downloadBlob } from "@/platform/download";
 import { type Assignment, type Data, progress } from "./model";
 import { type Proof, type WorkflowData } from "./workflowModel";
 
@@ -24,11 +25,6 @@ export function latestProofs(work: WorkflowData, assignmentId: string) {
   ))
     latest.set(proof.courseId ?? "skill", proof);
   return [...latest.values()];
-}
-export function latestSkillProof(work: WorkflowData, assignmentId: string) {
-  return work.proofs
-    .filter((p) => p.assignmentId === assignmentId && !p.courseId)
-    .at(-1);
 }
 export function proofStatus(work: WorkflowData, id: string) {
   const proofs = latestProofs(work, id);
@@ -206,14 +202,10 @@ export async function exportWorkbook(rows: (string | number)[][]) {
     to: { row: rows.length + 1, column: detailedHeaders.length },
   };
   const buffer = await book.xlsx.writeBuffer();
-  const url = URL.createObjectURL(
+  downloadBlob(
+    "team-skill-progress-detailed.xlsx",
     new Blob([new Uint8Array(buffer)], {
       type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     }),
   );
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = "team-skill-progress-detailed.xlsx";
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

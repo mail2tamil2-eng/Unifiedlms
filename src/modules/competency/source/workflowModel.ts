@@ -166,23 +166,6 @@ export const workflowSeed: WorkflowData = {
   settings: { admin: true, learner: true, manager: true },
   roleProgressions: [],
 };
-export function readWorkflows(): WorkflowData {
-  try {
-    const raw = localStorage.getItem(workflowKey);
-    if (!raw) return structuredClone(workflowSeed);
-    const x = JSON.parse(raw);
-    if (
-      !Array.isArray(x.courses) ||
-      !Array.isArray(x.employees) ||
-      !Array.isArray(x.plans) ||
-      !Array.isArray(x.proofs)
-    )
-      throw Error();
-    return { ...structuredClone(workflowSeed), ...x };
-  } catch {
-    return structuredClone(workflowSeed);
-  }
-}
 export function requiredCourses(data: Data, work: WorkflowData, a: Assignment) {
   if (!a.current) return [];
   const current = data.levels.findIndex((l) => l.id === a.current),

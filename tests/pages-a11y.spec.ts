@@ -6,6 +6,8 @@ import { ADMIN_SESSION, CREATOR_SESSION, asDemoRole, withSession } from './helpe
 const axeSource = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
 
 async function expectNoViolations(page: Page) {
+  // Entrance fades (e.g. the authoring dashboard) would be measured mid-fade: wait until finite animations end.
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity));
   await page.evaluate(() => document.fonts.ready);
   await page.addScriptTag({ content: axeSource });
   const result = await page.evaluate(async () => {
@@ -27,8 +29,11 @@ test('login page (with an error shown) has no WCAG 2.2 AA violations', async ({ 
 });
 
 test('home, user menu, demo banner and not-found page have no WCAG 2.2 AA violations', async ({ page }) => {
+  // The Course Creator's Home is the authoring dashboard (D-31).
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await withSession(page, CREATOR_SESSION);
   await page.goto('/');
+  await expect(page).toHaveURL('/authoring');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await expectNoViolations(page);
 
@@ -36,7 +41,7 @@ test('home, user menu, demo banner and not-found page have no WCAG 2.2 AA violat
   await expect(page.getByRole('menu')).toBeVisible();
   await expectNoViolations(page);
   await page.getByRole('menuitemcheckbox', { name: 'Trainer' }).click();
-  await expect(page.getByRole('status')).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: 'Demo preview' })).toBeVisible();
   await expectNoViolations(page);
 
   await page.goto('/nope');

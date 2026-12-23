@@ -7,7 +7,7 @@ features on top (D-20, D-23, D-24).
 
 | Page | Path | Notes |
 |---|---|---|
-| Dashboard | `/authoring` | Greeting with the signed-in user's first name, stats, recent course, course table; "Create New Course" opens the creation-method dialog |
+| Dashboard (the Course Creator's Home since Phase 12, D-31; no separate sidebar item) | `/authoring` | Greeting with the signed-in user's first name, stats, recent course, course table; "Create New Course" opens the creation-method dialog |
 | My Courses | `/authoring/courses` | Filter, search, publish/unpublish, duplicate, download, translate (published courses only), edit |
 | Create Course and editor | `/authoring/courses/new` | Course details form → Generate Course → editor (sidebar outline, slide canvas, slide settings, template/theme, preview, publish). Workspace mode (D-21) |
 | Edit course | `/authoring/courses/:courseId/edit` | Reopens the course's saved editor state; courses without one open the form with their name. Workspace mode |

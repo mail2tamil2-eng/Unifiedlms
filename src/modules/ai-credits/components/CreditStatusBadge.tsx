@@ -17,5 +17,3 @@ export function CreditStatusBadge({ status }: { status: CreditStatus }) {
     </span>
   );
 }
-
-export function CreditStatusBadge_stories() { return null; }

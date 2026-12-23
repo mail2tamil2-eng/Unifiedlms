@@ -3,12 +3,12 @@ import { ADMIN_SESSION, CREATOR_SESSION, signIn, trackErrors, withSession } from
 
 /**
  * Every account from the source AuthContext (MOCK_USERS), unchanged. Site Admin's home is the role
- * dashboard (D-25); Course Creators keep the module list.
+ * dashboard (D-25); a Course Creator's is the Content Authoring dashboard (D-31).
  */
 const ACCOUNTS = [
-  { role: 'Site Admin', email: 'admin@lms.com', password: 'admin123', name: 'Site Administrator', tenant: null, home: '/dashboard', heading: 'Welcome Site!' },
-  { role: 'Course Creator', email: 'creator@acme.com', password: 'creator123', name: 'John Doe', tenant: 'Acme Corporation', home: '/', heading: 'Welcome, John Doe' },
-  { role: 'Course Creator', email: 'creator@techco.com', password: 'creator123', name: 'Jane Smith', tenant: 'TechCo Industries', home: '/', heading: 'Welcome, Jane Smith' },
+  { role: 'Site Admin', email: 'admin@lms.com', password: 'admin123', name: 'Site Administrator', home: '/dashboard', heading: 'Welcome Site!' },
+  { role: 'Course Creator', email: 'creator@acme.com', password: 'creator123', name: 'John Doe', home: '/authoring', heading: 'Hello, John' },
+  { role: 'Course Creator', email: 'creator@techco.com', password: 'creator123', name: 'Jane Smith', home: '/authoring', heading: 'Hello, Jane' },
 ] as const;
 
 for (const a of ACCOUNTS) {
@@ -22,7 +22,6 @@ for (const a of ACCOUNTS) {
     const header = page.getByRole('banner');
     await expect(header.getByText(a.name, { exact: true })).toBeVisible();
     await expect(header.getByText(a.role, { exact: true })).toBeVisible();
-    if (a.tenant) await expect(page.getByText(`${a.role} · ${a.tenant}`)).toBeVisible();
     errors.expectNone();
   });
 }
@@ -47,8 +46,8 @@ test('a deep link survives sign-in', async ({ page }) => {
 test('a role that may not open a module is redirected to its home', async ({ page }) => {
   await withSession(page, CREATOR_SESSION);
   await page.goto('/e2e-fixture');
-  await expect(page).toHaveURL('/');
-  await expect(page.getByRole('heading', { level: 1, name: 'Welcome, John Doe' })).toBeVisible();
+  await expect(page).toHaveURL('/authoring');
+  await expect(page.getByRole('heading', { level: 1, name: 'Hello, John' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Guard fixture' })).toHaveCount(0);
 });
 
@@ -80,10 +79,12 @@ test('demo "view as" switches role, guards follow it, and can be reset', async (
   await page.getByRole('menuitemcheckbox', { name: 'Learner' }).click();
   await expect(page).toHaveURL('/dashboard'); // learners may not open the fixture module; their home is the dashboard
   await expect(page.getByRole('banner').getByText('Learner', { exact: true })).toBeVisible();
-  await expect(page.getByRole('status')).toContainText('viewing as Learner');
+  // Filtered: a lazy page's "Loading…" message is also a status (Phase 12).
+  const demoBanner = page.getByRole('status').filter({ hasText: 'Demo preview' });
+  await expect(demoBanner).toContainText('viewing as Learner');
   await page.getByRole('button', { name: 'Back to Site Admin' }).click();
   await expect(page.getByRole('banner').getByText('Site Admin', { exact: true })).toBeVisible();
-  await expect(page.getByRole('status')).toHaveCount(0);
+  await expect(demoBanner).toHaveCount(0);
 });
 
 test('an invalid saved session is cleared and shows login', async ({ page }) => {

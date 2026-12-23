@@ -14,37 +14,6 @@ import { employeeFor, levelName, skillGap, proofStatus, personKey } from "./mana
 import { ManagerPageSize, ManagerPagination } from "./ManagerPagination";
 import { StatusBadge } from "./ManagerProgress";
 
-export const learnerReportHeaders = [
-  "User ID", "Learner Name", "Email ID", "Role", "Department",
-  "Reporting Manager", "Skill", "Current Level", "Expected Level",
-  "Skill Gap", "Assigned Date", "Completed Date",
-];
-
-export function learnerReportRows(data: Data, work: WorkflowData) {
-  return data.assignments.map((a) => {
-    const employee = employeeFor(work, a);
-    const manager = work.employees.find((e) => e.id === employee?.managerId);
-    return {
-      id: a.id,
-      skillId: a.skillId,
-      cells: [
-        employee?.id || a.employeeId || "Not recorded",
-        a.name,
-        employee?.email || "Not recorded",
-        employee?.role || "Not recorded",
-        employee?.department || a.department,
-        manager?.name || "Not recorded",
-        data.skills.find((s) => s.id === a.skillId)?.name || "Unavailable skill",
-        levelName(data, a.current),
-        levelName(data, a.expected),
-        skillGap(data, a) ?? "Not assessed",
-        a.assignedDate?.slice(0, 10) || "Not recorded",
-        a.completedDate?.slice(0, 10) || "Not recorded",
-      ],
-    };
-  });
-}
-
 // --- Shared detail view used by both drill-downs ---
 type DrillContext =
   | { kind: "skill"; skillId: string; filter: "all" | "gap" | "completed" }

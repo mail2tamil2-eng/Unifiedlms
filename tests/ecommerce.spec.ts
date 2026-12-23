@@ -40,7 +40,7 @@ test.describe('Tenant Admin', () => {
   test('the sidebar has the E-Commerce entries and the on-hold tags', async ({ page }) => {
     await page.goto('/admin/commerce/pricing');
     const nav = page.getByRole('complementary', { name: 'Main navigation' });
-    for (const label of ['Course Pricing', 'Coupons', 'Orders', 'GST & Invoices', 'Settings']) await expect(nav.getByRole('button', { name: label })).toBeVisible();
+    for (const label of ['Course Pricing', 'Coupons', 'Orders', 'GST & Invoices', 'Commerce Settings']) await expect(nav.getByRole('button', { name: label })).toBeVisible();
     await expect(nav.getByText('On hold')).toHaveCount(3);
     await nav.getByRole('button', { name: /Coupons/ }).click();
     await expect(page).toHaveURL('/admin/commerce/coupons');

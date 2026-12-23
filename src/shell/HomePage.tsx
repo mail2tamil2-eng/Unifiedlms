@@ -6,8 +6,9 @@ import { useSession } from '@/platform/auth/session-context.ts';
 import { homeModule, type ModuleContract } from '@/platform/module-contract.ts';
 
 /**
- * Role home (`/`). Roles with a dashboard (D-25) go to it; the others (Course Creator, Credit
- * Manager) keep this list of the modules they can open.
+ * Role home (`/`). Every current role has a Home module (the dashboards, D-25; Content Authoring for the
+ * Course Creator and AI Credits for the Credit Manager, D-31) and is sent there; a role without one gets
+ * this list of the modules it can open.
  */
 export function HomePage({ modules }: { modules: readonly ModuleContract[] }) {
   const { user, role, tenant } = useSession();

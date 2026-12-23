@@ -4,7 +4,7 @@ One enterprise LMS built from independently developed React modules. Project rul
 Audit, plan and decisions: [`docs/`](docs/), starting with [`docs/DECISIONS.md`](docs/DECISIONS.md) and
 [`docs/MIGRATION_PLAN.md`](docs/MIGRATION_PLAN.md).
 
-**Status:** Phase 11 done (**Competency**). Phase 10 added the LMS hub remainder (AI Course and Quiz Generators, PPT/PDF to SCORM, License Info, and **Profile** at `/profile` for every role from the user menu). Phase 9 added Surveys. Phase 8 added the role dashboards (Home for Site Admin, Org Admin, Trainer,
+**Status:** all 12 planned phases are done. Phase 12 consolidated the app: every module's pages load on first visit (startup JavaScript 1,018 kB → 639 kB), shared helpers replace copies, clearer sidebar labels, and the Course Creator's and Credit Manager's Home is now their module (D-31). Phase 11 added **Competency**. Phase 10 added the LMS hub remainder (AI Course and Quiz Generators, PPT/PDF to SCORM, License Info, and **Profile** at `/profile` for every role from the user menu). Phase 9 added Surveys. Phase 8 added the role dashboards (Home for Site Admin, Org Admin, Trainer,
 Reporting Manager and Learner at `/dashboard`). Migrated modules: **Competency** (`/admin/competency` for Org Admin: framework, settings, role mapping, user levels, role progression, reports; `/team/competency` for Reporting Manager; `/competency` for Learner: My Skills and Skill Progress Report),
 **Surveys** (`/admin/surveys` for Org Admin: list, templates, builder and details; `/surveys` for Learner: My Surveys, take and response),
 **E-Commerce** (`/admin/commerce` for Org Admin, `/store` for Learner),
@@ -40,10 +40,10 @@ npm run test:a11y        # builds Storybook, then axe (WCAG 2.2 AA) on every sto
 ```
 src/
   app/              router assembly, error pages
-  platform/         module contract, roles, mock session (auth/), storage helpers
+  platform/         module contract, roles, mock session (auth/), storage and download helpers, SuspenseOutlet, PageTabs
   modules/          one folder per migrated module; registered in modules/index.ts
   design-system/    tokens/ (CSS @theme + TS mirror), components/, foundations/; import from '@/design-system'
-  shell/            AppShell (sidebar, header, user menu, demo role banner), LoginPage, HomePage, PageTabs
+  shell/            AppShell (sidebar, header, user menu, demo role banner), LoginPage, HomePage, ProfilePage
   styles/           global CSS (Tailwind 4, font)
   docs/             Storybook docs pages
 tests/              Playwright specs (tests/a11y: Storybook axe run)
@@ -52,15 +52,41 @@ tests/              Playwright specs (tests/a11y: Storybook axe run)
 ### Adding a module
 Each module exports a `ModuleContract` (`src/platform/module-contract.ts`) with an id, a URL `basePath`
 it owns, allowed roles, routes and nav items, and is added to `src/modules/index.ts`. Startup validation
-rejects duplicate ids and overlapping base paths. Modules never import each other.
+rejects duplicate ids and overlapping base paths. Modules never import each other or the shell: they use
+`@/design-system` and `@/platform` only.
+
+Load pages with `React.lazy` and put `SuspenseOutlet` (`src/platform/SuspenseOutlet.tsx`) at the top of the
+module's routes, so the module ships as its own bundles and shows the shared loading message (Phase 12).
+Notifications go through the design system's `notify`; CSV and file downloads through `src/platform/download.ts`.
 
 The shell guards each module's routes with its `roles` (signed out → `/login`, wrong role → `/`), builds the
 sidebar from `nav` (filtered by role, grouped by `group`), and gives pages `useSession()` for the user, role and
-tenant. Optional: `Provider` (state shared across the shell), `useNavBadges`, `HeaderAction`, nav `tag`
+tenant. Optional: `Provider` (state shared across the shell), `useNavBadges`, `HeaderAction`, `homeFor` (roles whose
+Home is the module: the sidebar's Home opens it and `/` redirects there; at most one module per role), nav `tag`
 (see `src/modules/ecommerce/index.tsx`). Keep a module's existing storage keys; name new ones with `moduleKey(moduleId, name)`.
-A route can set `handle: { workspace: true }` (type `ShellRouteHandle` in `src/shell/AppShell.tsx`) for a
+A route can set `handle: { workspace: true }` (type `ShellRouteHandle` in `src/platform/module-contract.ts`) for a
 full-screen editor: the sidebar starts collapsed and the page fills the content area without padding (D-21;
 see `src/modules/authoring/index.tsx`).
+
+## Dependencies (approved list)
+Runtime dependencies are kept to this list (Phase 12, D-31; rule: ARCHITECTURE_PROPOSAL §3.2, "No unnecessary
+dependencies"). Adding one needs a decision in `docs/DECISIONS.md`. Versions are pinned exactly in `package.json`.
+
+| Package | Used for |
+|---|---|
+| `react`, `react-dom` | UI runtime (React 19) |
+| `react-router` | data router, route guards, links |
+| `@fontsource/nunito-sans` | the app font (D-04) |
+| `@radix-ui/react-dialog`, `-dropdown-menu`, `-tabs`, `-tooltip`, `-accordion` | primitives behind the design system's Modal/ConfirmDialog, DropdownMenu, Tabs, Tooltip and Accordion (Competency's dialog wrapper also uses the dialog primitive) |
+| `clsx`, `tailwind-merge` | the design system's `cn()` class helper |
+| `lucide-react` | icons |
+| `sonner` | toasts, only through the design system's `AppToaster` and `notify` |
+| `motion` | Content Authoring and Profile animations (from their sources) |
+| `jszip` | SCORM packages (Content Authoring) and DOCX reading (AI Coach) |
+| `exceljs` | Competency's XLSX export, loaded only when exporting (D-30) |
+
+Dev dependencies are the toolchain only: Vite, TypeScript, Tailwind, Storybook (+ a11y and docs addons),
+Playwright, axe-core, oxlint and type packages.
 
 ### Design tokens
 Colours, shadows and the font are Tailwind 4 theme tokens in `src/design-system/tokens/tokens.css`, so they are

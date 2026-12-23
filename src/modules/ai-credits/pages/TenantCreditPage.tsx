@@ -1,10 +1,9 @@
 import { useState, useRef } from 'react';
 import { CreditFormPage } from '../components/CreditFormPage';
-import { toast } from 'sonner';
 import { Download, AlertTriangle, Users, Layers, Zap, Activity, ChevronDown, ChevronRight, X, Plus, Info, Pencil, Ban, Power, ArrowLeft } from 'lucide-react';
 import {
   Button, Checkbox, DataTable, Pagination, Modal, FormField, SearchBar,
-  Tooltip, PageHeader, StatWidget, DropdownMenu, IconButton, TextInput, TextArea, SelectInput, Tabs, Toggle,
+  Tooltip, PageHeader, StatWidget, DropdownMenu, IconButton, TextInput, TextArea, SelectInput, Tabs, Toggle, notify as toast,
 } from '@/design-system';
 import { CreditStatusBadge } from '../components/CreditStatusBadge';
 import type { TenantCredit, CreditStatus } from './creditTypes';

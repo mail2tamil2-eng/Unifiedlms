@@ -9,7 +9,6 @@ import {
   PanelLeftOpen, Monitor,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
-import { toast } from 'sonner';
 import ScormPreviewModal from '../components/ScormPreviewModal';
 import PublishModal from '../components/PublishModal';
 import type { CourseDocument } from '../translation/model';
@@ -21,7 +20,7 @@ import { type ThemeSettings, THEME_OPTIONS } from '../components/ThemePopover';
 import { CourseSidebar, type CSSection } from '../components/CourseSidebar';
 import { SlideSettingsPanel } from '../components/SlideSettingsPanel';
 import { SlideLibraryModal } from '../components/SlideLibraryModal';
-import { SelectInput } from '@/design-system';
+import { SelectInput, notify as toast } from '@/design-system';
 import { authoringPaths } from '../paths';
 
 // -- Types --

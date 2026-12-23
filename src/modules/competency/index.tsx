@@ -1,7 +1,7 @@
-import { lazy, Suspense } from 'react';
-import { Outlet } from 'react-router';
+import { lazy } from 'react';
 import { GraduationCap, Layers, Users } from 'lucide-react';
 import type { ModuleContract } from '@/platform/module-contract';
+import { SuspenseOutlet } from '@/platform/SuspenseOutlet';
 import { useCompetencyBadges } from './badges';
 import { ADMIN_BASE, LEARNER_BASE, TEAM_BASE } from './paths';
 
@@ -15,14 +15,6 @@ const AdminCompetencyPage = lazy(() => import('./pages/AdminCompetencyPage'));
 const TeamCompetencyPage = lazy(() => import('./pages/TeamCompetencyPage'));
 const LearnerCompetencyPage = lazy(() => import('./pages/LearnerCompetencyPage'));
 
-function ModuleRoot() {
-  return (
-    <Suspense fallback={<p role="status" className="text-sm text-fg-muted">Loading…</p>}>
-      <Outlet />
-    </Suspense>
-  );
-}
-
 export const competencyAdminModule: ModuleContract = {
   id: 'competency-admin',
   title: 'Competency Management',
@@ -30,7 +22,7 @@ export const competencyAdminModule: ModuleContract = {
   roles: ['tenant_admin'],
   routes: [
     {
-      element: <ModuleRoot />,
+      element: <SuspenseOutlet />,
       children: [
         { index: true, element: <AdminCompetencyPage tab="library" /> },
         { path: 'settings', element: <AdminCompetencyPage tab="settings" /> },
@@ -51,7 +43,7 @@ export const competencyTeamModule: ModuleContract = {
   roles: ['reporting_manager'],
   routes: [
     {
-      element: <ModuleRoot />,
+      element: <SuspenseOutlet />,
       children: [
         { index: true, element: <TeamCompetencyPage /> },
         { path: 'reportee', element: <TeamCompetencyPage /> },
@@ -71,7 +63,7 @@ export const competencyLearnerModule: ModuleContract = {
   roles: ['learner'],
   routes: [
     {
-      element: <ModuleRoot />,
+      element: <SuspenseOutlet />,
       children: [
         { index: true, element: <LearnerCompetencyPage tab="learner" /> },
         { path: 'report', element: <LearnerCompetencyPage tab="learner-report" /> },

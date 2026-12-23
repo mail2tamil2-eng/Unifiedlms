@@ -1,10 +1,9 @@
 import { useState } from 'react';
 import { CreditFormPage } from '../components/CreditFormPage';
 import { Plus, BookOpen, Users, CheckCircle2, ArchiveX, Pencil, Trash2, Ban, Power, X } from 'lucide-react';
-import { toast } from 'sonner';
 import {
   Button, DataTable, Pagination, Modal, FormField, TextInput, TextArea, SelectInput,
-  PageHeader, StatWidget, SearchBar, IconButton, Tooltip,
+  PageHeader, StatWidget, SearchBar, IconButton, Tooltip, notify as toast,
 } from '@/design-system';
 import type { Plan, PlanInterval } from './creditTypes';
 import { MOCK_PLANS } from './creditTypes';

@@ -1,7 +1,8 @@
 import { createContext, useContext, useState, useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import type { CourseDocument } from '../translation/model';
-import { toast } from 'sonner';
+import { notify as toast } from '@/design-system';
 
+import { downloadBlob } from '@/platform/download';
 export type CourseStatus = 'draft' | 'published';
 
 export interface Course {
@@ -254,14 +255,7 @@ export function CourseProvider({ children }: { children: ReactNode }) {
 
       // Simulate download
       const blob = new Blob(['SCORM Package Content'], { type: 'application/zip' });
-      const url = window.URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `${course.name.replace(/\s+/g, '_')}_v${course.publishedVersion || 1}.zip`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      window.URL.revokeObjectURL(url);
+      downloadBlob(`${course.name.replace(/\s+/g, '_')}_v${course.publishedVersion || 1}.zip`, blob);
 
       toast.success('Course downloaded successfully!', { id: 'download', description: `${course.name} has been downloaded.` });
       return true;

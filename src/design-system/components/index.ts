@@ -10,7 +10,6 @@ export * from './SectionCard';
 export * from './SelectionCard';
 export * from './StatusBadge';
 export * from './Toggle';
-export { SAAS } from './tokens';
 export * from './Accordion';
 export * from './AppHeader';
 export * from './AppSidebar';

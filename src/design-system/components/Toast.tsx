@@ -36,7 +36,7 @@ export function AppToaster(props: ToasterProps) {
   );
 }
 
-type Opts = { description?: ReactNode; action?: { label: string; onClick: () => void }; duration?: number };
+type Opts = { id?: string | number; description?: ReactNode; action?: { label: string; onClick: () => void }; duration?: number };
 
 /** App-wide notifications. Keep titles short; put detail in `description`. */
 export const notify = {

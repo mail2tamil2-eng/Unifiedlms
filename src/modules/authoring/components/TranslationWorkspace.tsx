@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import TranslatedCoursePreview from './TranslatedCoursePreview';
 import { Languages, ShieldCheck, Eye, RefreshCw, Download, CheckCircle2, LockKeyhole } from 'lucide-react';
-import { toast } from 'sonner';
+import { notify as toast } from '@/design-system';
+import { downloadBlob } from '@/platform/download';
 import { LANGUAGES, textFields, translateDemo, applyTranslation, editTranslation, isApproved, buildPackage, type CourseDocument, type Translation } from '../translation/model';
 
 const buttonBase = 'inline-flex items-center justify-center gap-2 rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium disabled:opacity-40 disabled:cursor-not-allowed';
@@ -79,9 +80,7 @@ function TranslationEditor({ source, storageId, published, fingerprint }: { sour
   function download(code: string) {
     const pkg = packages[code], current = saved.translations[code];
     if (!published || !pkg || !isApproved(current) || pkg.revision !== current.revision) return;
-    const url = URL.createObjectURL(pkg.blob), a = document.createElement('a');
-    a.href = url; a.download = (source.title.replace(/[^a-z0-9]+/gi, '_') || 'Course') + '_' + code + '_r' + current.revision + '_SCORM12.zip';
-    a.click(); setTimeout(() => URL.revokeObjectURL(url), 10000);
+    downloadBlob((source.title.replace(/[^a-z0-9]+/gi, '_') || 'Course') + '_' + code + '_r' + current.revision + '_SCORM12.zip', pkg.blob, 10000);
   }
   if (!published) return <div className="p-5 rounded-xl bg-gray-50 text-gray-500 flex items-center gap-3"><LockKeyhole size={20} />Publish the course to enable translation.</div>;
   return <section className="space-y-5" aria-label="Course translations">

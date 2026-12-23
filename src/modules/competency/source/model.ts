@@ -1,3 +1,4 @@
+import { downloadBlob } from "../../../platform/download.ts";
 import type { WorkflowData } from "./workflowModel.ts";
 export type Kind = "categories" | "levels" | "competencies" | "skills";
 export type RecordItem = {
@@ -248,14 +249,7 @@ export function csv(rows: string[][]) {
   );
 }
 export function download(name: string, rows: string[][]) {
-  const url = URL.createObjectURL(
-    new Blob([csv(rows)], { type: "text/csv;charset=utf-8;" }),
-  );
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = name;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  downloadBlob(name, new Blob([csv(rows)], { type: "text/csv;charset=utf-8;" }));
 }
 export function parseCSV(text: string): string[][] {
   const rows: string[][] = [];

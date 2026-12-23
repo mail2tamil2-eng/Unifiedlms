@@ -5,17 +5,12 @@ import logo from '@/assets/brand/axle-korp-logo.jpg';
 import { AppHeader, AppSidebar, AppToaster, DropdownMenu, type MenuEntry, type NavGroup } from '@/design-system';
 import { ROLES, ROLE_LABELS } from '@/platform/auth/roles.ts';
 import { useSession } from '@/platform/auth/session-context.ts';
-import type { ModuleContract } from '@/platform/module-contract.ts';
+import type { ModuleContract, ShellRouteHandle } from '@/platform/module-contract.ts';
 import { moduleKey, readJSON, writeJSON } from '@/platform/storage.ts';
 import { DemoRoleBanner } from './DemoRoleBanner';
 import { activeNavId, buildNav, navId } from './nav.ts';
 
 const COLLAPSED_KEY = moduleKey('shell', 'sidebar-collapsed');
-
-/** Route `handle` a module sets on full-screen tools (D-21). */
-export interface ShellRouteHandle {
-  workspace?: boolean;
-}
 
 function isWorkspace(handle: unknown): boolean {
   return typeof handle === 'object' && handle !== null && (handle as ShellRouteHandle).workspace === true;

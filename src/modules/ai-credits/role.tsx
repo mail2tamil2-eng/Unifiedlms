@@ -11,12 +11,6 @@ export type AppRole = 'site-admin' | 'credit-manager' | 'org-admin';
 // Demo organization associated with the Org Admin role (source mock data, unchanged).
 export const ORG_ADMIN_TENANT_ID = 't4';
 
-export const ROLE_LABELS: Record<AppRole, string> = {
-  'site-admin': 'Site Admin',
-  'credit-manager': 'Credit Manager',
-  'org-admin': 'Org Admin',
-};
-
 /** Platform role → source role. Roles not listed cannot open the module. */
 export const CREDIT_ROLE: Partial<Record<AppPlatformRole, AppRole>> = {
   site_admin: 'site-admin',

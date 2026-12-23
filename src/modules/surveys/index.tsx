@@ -1,7 +1,7 @@
-import { lazy, Suspense } from 'react';
-import { Outlet } from 'react-router';
+import { lazy } from 'react';
 import { ClipboardList } from 'lucide-react';
 import type { ModuleContract } from '@/platform/module-contract';
+import { SuspenseOutlet } from '@/platform/SuspenseOutlet';
 import { SurveyProvider } from './domain/store';
 import { ADMIN_BASE, LEARNER_BASE } from './paths';
 
@@ -17,14 +17,6 @@ const MySurveysPage = lazy(() => import('./pages/learner/MySurveysPage'));
 const TakeSurveyPage = lazy(() => import('./pages/learner/TakeSurveyPage'));
 const SurveyResponsePage = lazy(() => import('./pages/learner/SurveyResponsePage'));
 
-function ModuleRoot() {
-  return (
-    <Suspense fallback={<p role="status" className="text-sm text-fg-muted">Loading…</p>}>
-      <Outlet />
-    </Suspense>
-  );
-}
-
 export const surveyAdminModule: ModuleContract = {
   id: 'survey-admin',
   title: 'Survey Management',
@@ -33,7 +25,7 @@ export const surveyAdminModule: ModuleContract = {
   Provider: SurveyProvider,
   routes: [
     {
-      element: <ModuleRoot />,
+      element: <SuspenseOutlet />,
       children: [
         { index: true, element: <SurveyManagementPage /> },
         { path: 'new', element: <SurveyBuilderPage /> },
@@ -53,7 +45,7 @@ export const mySurveysModule: ModuleContract = {
   Provider: SurveyProvider,
   routes: [
     {
-      element: <ModuleRoot />,
+      element: <SuspenseOutlet />,
       children: [
         { index: true, element: <MySurveysPage /> },
         { path: ':id/take', element: <TakeSurveyPage /> },

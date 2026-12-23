@@ -4,8 +4,8 @@ New in Phase 8 (no source code): built from the Figma **New Dashboard → "Final
 frames' sample values only (`data.ts`). Nothing is read from other modules yet. See DECISIONS.md D-25 to D-27.
 
 It is **Home** for Site Admin, Org Admin, Trainer, Reporting Manager and Learner (contract field `homeFor`):
-the sidebar's Home opens `/dashboard`, and `/` forwards there. Course Creator and Credit Manager keep the module
-list at `/`.
+the sidebar's Home opens `/dashboard`, and `/` forwards there. Since Phase 12 the Course Creator's Home is the
+Content Authoring dashboard and the Credit Manager's is Credit Management (D-31).
 
 | Page | Path | Roles | Figma frame |
 |---|---|---|---|
