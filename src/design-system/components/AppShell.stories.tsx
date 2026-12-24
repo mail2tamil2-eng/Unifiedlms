@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { BookOpen, Clock, FileCheck, LayoutDashboard, Plus, XCircle } from 'lucide-react';
+import mark from '@/assets/brand/axle-mark.svg';
 import logo from '@/assets/brand/axle-korp-logo.jpg';
 import { AppHeader, AppSidebar, Button, DataTable, Pagination, StatWidget, StatusBadge, Avatar } from '.';
 
@@ -25,7 +26,7 @@ function AppShell() {
         collapsed={collapsed}
         onToggleCollapsed={() => setCollapsed((c) => !c)}
         logo={<img src={logo} alt="Axle KORP" className="h-9 w-auto max-w-[160px] object-contain" />}
-        logoMark={<span className="block size-9 overflow-hidden rounded-lg"><img src={logo} alt="Axle KORP" className="size-full object-cover object-left" /></span>}
+        logoMark={<img src={mark} alt="Axle KORP" className="block size-9 object-contain" />}
         footer={<>Powered by <b className="font-semibold">NOVACTECH</b></>}
         footerCollapsed={<b>NT</b>}
       />

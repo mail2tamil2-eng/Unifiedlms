@@ -1,7 +1,8 @@
 import { lazy, Suspense } from 'react';
-import { createBrowserRouter, type RouteObject } from 'react-router';
+import { createBrowserRouter, Navigate, type RouteObject } from 'react-router';
 import { modules } from '@/modules';
 import { RequireAccess } from '@/platform/auth/guards';
+import { SIGN_IN_REQUIRED } from '@/platform/auth/sign-in-mode';
 import { validateModules, type ModuleContract } from '@/platform/module-contract';
 import { AppShell } from '@/shell/AppShell';
 import { HomePage } from '@/shell/HomePage';
@@ -13,13 +14,13 @@ import { NotFoundPage, RouteErrorPage } from './ErrorPages';
 const ProfilePage = lazy(() => import('@/shell/ProfilePage').then((m) => ({ default: m.ProfilePage })));
 
 /**
- * /login is public. Everything else needs a session and renders inside the AppShell;
+ * /login is public (when sign-in is off, D-32, it forwards to Home). Everything else needs a session and renders inside the AppShell;
  * each module's routes are guarded by the roles in its contract.
  */
 export function buildRoutes(registered: readonly ModuleContract[]): RouteObject[] {
   validateModules(registered);
   return [
-    { path: '/login', element: <LoginPage />, errorElement: <RouteErrorPage /> },
+    { path: '/login', element: SIGN_IN_REQUIRED ? <LoginPage /> : <Navigate to="/" replace />, errorElement: <RouteErrorPage /> },
     {
       path: '/',
       element: <RequireAccess />,

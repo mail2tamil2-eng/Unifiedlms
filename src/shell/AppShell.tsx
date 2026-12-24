@@ -2,9 +2,11 @@ import { useState } from 'react';
 import { Outlet, useLocation, useMatches, useNavigate } from 'react-router';
 import { Eye, Home, LayoutGrid, LogOut, UserRound } from 'lucide-react';
 import logo from '@/assets/brand/axle-korp-logo.jpg';
+import logoMark from '@/assets/brand/axle-mark.svg';
 import { AppHeader, AppSidebar, AppToaster, DropdownMenu, type MenuEntry, type NavGroup } from '@/design-system';
 import { ROLES, ROLE_LABELS } from '@/platform/auth/roles.ts';
 import { useSession } from '@/platform/auth/session-context.ts';
+import { SIGN_IN_REQUIRED } from '@/platform/auth/sign-in-mode.ts';
 import type { ModuleContract, ShellRouteHandle } from '@/platform/module-contract.ts';
 import { moduleKey, readJSON, writeJSON } from '@/platform/storage.ts';
 import { DemoRoleBanner } from './DemoRoleBanner';
@@ -84,14 +86,17 @@ export function AppShell({ modules }: { modules: readonly ModuleContract[] }) {
     })),
     { type: 'separator' },
     { label: 'Profile', icon: <UserRound aria-hidden />, onSelect: () => navigate('/profile') },
-    {
-      label: 'Sign out',
-      icon: <LogOut aria-hidden />,
-      onSelect: () => {
-        logout();
-        navigate('/login', { replace: true });
-      },
-    },
+    // No Sign out when the app opens signed in as the demo user (D-32): there is nothing to sign in to.
+    ...(SIGN_IN_REQUIRED
+      ? [{
+          label: 'Sign out',
+          icon: <LogOut aria-hidden />,
+          onSelect: () => {
+            logout();
+            navigate('/login', { replace: true });
+          },
+        }]
+      : []),
   ];
 
   return (
@@ -114,11 +119,8 @@ export function AppShell({ modules }: { modules: readonly ModuleContract[] }) {
         collapsed={workspace ? !workspaceExpanded : collapsed}
         onToggleCollapsed={toggleCollapsed}
         logo={<img src={logo} alt="Axle KORP" className="h-9 w-auto max-w-[160px] object-contain" />}
-        logoMark={
-          <span className="block size-9 overflow-hidden rounded-lg">
-            <img src={logo} alt="Axle KORP" className="size-full object-cover object-left" />
-          </span>
-        }
+        // Collapsed: the Axle "A" mark on its own (a crop of the full logo was cut off).
+        logoMark={<img src={logoMark} alt="Axle KORP" className="block size-9 object-contain" />}
         footer={
           <>
             Powered by <b className="font-semibold">NOVACTECH</b>

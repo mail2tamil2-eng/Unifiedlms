@@ -49,6 +49,19 @@ export const MOCK_ACCOUNTS: ReadonlyArray<{ email: string; password: string; use
   },
 ];
 
+/**
+ * The user the app opens as when sign-in is off (the default since D-32). Not a sign-in account: it has no
+ * password. Same organisation as the Course Creator demo account.
+ */
+export const DEMO_ORG_ADMIN: User = {
+  id: 'org-admin-1',
+  email: 'orgadmin@acme.com',
+  name: 'Org Administrator',
+  role: 'tenant_admin',
+  tenantId: 'tenant-1',
+  tenantName: 'Acme Corporation',
+};
+
 /** The credentials the source login page shows as "Demo Credentials". */
 export const DEMO_CREDENTIALS = [
   { label: 'Course Creator', email: 'creator@acme.com', password: 'creator123' },

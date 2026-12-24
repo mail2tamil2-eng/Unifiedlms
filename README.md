@@ -12,10 +12,12 @@ Reporting Manager and Learner at `/dashboard`). Migrated modules: **Competency**
 **AI Credits** (`/ai-credits` for Site Admin, Credit Manager and Org Admin; `/ai-credits/plans` and `/ai-credits/monitoring` for Site Admin) and
 **Content Authoring** (`/authoring` for Course Creator: dashboard, My Courses, the AI Create Course editor, PPT/PDF to SCORM, AI Course and Quiz Generators and translations).
 
-Demo sign-in: `creator@acme.com` / `creator123` (Course Creator) or `admin@lms.com` / `admin123` (Site Admin).
-The user menu has a **Demo: view as role** control for previewing other roles; use it to open E-Commerce
-as **Org Admin** or **Learner**, or the AI Coach learner view as **Learner**. Sign in as Site Admin and view as **Credit Manager** or
-**Org Admin** to see their AI Credits views.
+The app opens signed in as a demo **Org Admin** (Org Administrator, Acme Corporation); there is no sign-in page
+(D-32). The user menu's **Demo: view as role** control switches to any other role (Site Admin, Course Creator,
+Credit Manager, Trainer, Reporting Manager, Learner).
+
+To bring back the sign-in page and Sign out, run or build with `VITE_SIGN_IN=1` (e.g. `VITE_SIGN_IN=1 npm run dev`).
+Demo sign-in then: `creator@acme.com` / `creator123` (Course Creator) or `admin@lms.com` / `admin123` (Site Admin).
 
 ## Stack
 React 19 · React Router 8 (data router) · Vite 8 · TypeScript 6 (strict) · Tailwind CSS 4 · Storybook 10 + a11y ·
@@ -32,7 +34,7 @@ npm run storybook        # http://localhost:6006
 npm run build-storybook
 npm test                 # unit tests (node:test), including the E-Commerce FRD maths and AI Coach model checks
 npm run check:calc       # E-Commerce pricing / coupon / GST maths only
-npm run test:e2e         # Playwright: sign-in, guards, shell, page a11y (own dev server on :5199)
+npm run test:e2e         # Playwright: shell, guards, modules, page a11y (dev server on :5199); sign-in on (VITE_SIGN_IN=1) on :5198
 npm run test:a11y        # builds Storybook, then axe (WCAG 2.2 AA) on every story
 ```
 

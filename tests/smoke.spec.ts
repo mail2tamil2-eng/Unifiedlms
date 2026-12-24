@@ -11,7 +11,7 @@ test('home renders inside the shell without console errors', async ({ page }) =>
 });
 
 test('uses Nunito Sans', async ({ page }) => {
-  await page.goto('/login');
+  await page.goto('/');
   const family = await page.evaluate(() => getComputedStyle(document.body).fontFamily);
   expect(family).toContain('Nunito Sans');
 });

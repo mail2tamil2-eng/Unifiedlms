@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { ChevronDown, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { cn } from '../utils/cn';
+import { Tooltip } from './Tooltip';
 
 export interface NavItem {
   id: string;
@@ -61,54 +62,66 @@ function NavItemRow({
     }
   };
 
-  return (
-    <li className="group/item relative">
-      <button
-        type="button"
-        disabled={item.disabled}
-        aria-current={item.id === activeId ? 'page' : undefined}
-        aria-expanded={hasChildren ? open : undefined}
-        aria-label={collapsed ? item.label : undefined}
-        onClick={handleClick}
-        className={cn(
-          'flex min-h-12 w-full items-center rounded-[10px] py-2 text-left transition-colors duration-100',
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
-          'disabled:cursor-not-allowed disabled:opacity-50',
-          collapsed ? 'justify-center px-0' : 'gap-2.5 pl-2.5 pr-2.5',
-          active ? 'bg-primary-soft' : 'hover:bg-surface-page',
-        )}
-      >
-        <span className={cn('relative flex size-[34px] shrink-0 items-center justify-center rounded-[9px] transition-colors', active ? 'bg-primary' : 'bg-surface-muted')}>
-          <Icon className={cn('size-[17px]', active ? 'text-white' : 'text-fg-muted')} />
-          {collapsed && !!item.badge && <span aria-hidden className="absolute -right-1 -top-1 size-2.5 rounded-full border-2 border-white bg-primary" />}
-        </span>
+  const button = (
+    <button
+      type="button"
+      disabled={item.disabled}
+      aria-current={item.id === activeId ? 'page' : undefined}
+      aria-expanded={hasChildren ? open : undefined}
+      aria-label={collapsed ? item.label : undefined}
+      onClick={handleClick}
+      className={cn(
+        'flex min-h-12 w-full items-center rounded-[10px] py-2 text-left transition-colors duration-100',
+        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+        'disabled:cursor-not-allowed disabled:opacity-50',
+        collapsed ? 'justify-center px-0' : 'gap-2.5 pl-2.5 pr-2.5',
+        active ? 'bg-primary-soft' : 'hover:bg-surface-page',
+      )}
+    >
+      <span className={cn('relative flex size-[34px] shrink-0 items-center justify-center rounded-[9px] transition-colors', active ? 'bg-primary' : 'bg-surface-muted')}>
+        <Icon className={cn('size-[17px]', active ? 'text-white' : 'text-fg-muted')} />
+        {collapsed && !!item.badge && <span aria-hidden className="absolute -right-1 -top-1 size-2.5 rounded-full border-2 border-white bg-primary" />}
+      </span>
 
-        {!collapsed && (
-          <>
-            <span className={cn('flex-1 text-[13px] leading-snug', active ? 'font-semibold text-primary-strong' : 'font-medium text-fg-muted')}>
-              {item.label}
+      {!collapsed && (
+        <>
+          <span className={cn('flex-1 text-[13px] leading-snug', active ? 'font-semibold text-primary-strong' : 'font-medium text-fg-muted')}>
+            {item.label}
+          </span>
+
+          {/* Badge OR dropdown chevron on the right — both get consistent right breathing room */}
+          {!!item.badge && !hasChildren && (
+            <span className="mr-0.5 rounded-full bg-primary-soft px-1.5 text-[11px] font-bold text-primary" aria-label={`${item.badge} items`}>
+              {item.badge}
             </span>
+          )}
+          {item.tag && !hasChildren && (
+            <span className="mr-0.5 whitespace-nowrap rounded-full border border-border bg-surface-muted px-1.5 py-px text-[11px] font-semibold text-fg-secondary">
+              {item.tag}
+            </span>
+          )}
+          {hasChildren && (
+            <ChevronDown
+              className={cn('mr-0.5 size-[15px] shrink-0 text-fg-disabled transition-transform duration-200', open && 'rotate-180')}
+              aria-hidden
+            />
+          )}
+        </>
+      )}
+    </button>
+  );
 
-            {/* Badge OR dropdown chevron on the right — both get consistent right breathing room */}
-            {!!item.badge && !hasChildren && (
-              <span className="mr-0.5 rounded-full bg-primary-soft px-1.5 text-[11px] font-bold text-primary" aria-label={`${item.badge} items`}>
-                {item.badge}
-              </span>
-            )}
-            {item.tag && !hasChildren && (
-              <span className="mr-0.5 whitespace-nowrap rounded-full border border-border bg-surface-muted px-1.5 py-px text-[11px] font-semibold text-fg-secondary">
-                {item.tag}
-              </span>
-            )}
-            {hasChildren && (
-              <ChevronDown
-                className={cn('mr-0.5 size-[15px] shrink-0 text-fg-disabled transition-transform duration-200', open && 'rotate-180')}
-                aria-hidden
-              />
-            )}
-          </>
-        )}
-      </button>
+  return (
+    <li className="relative">
+      {/* Collapsed: the label shows in a tooltip rendered outside the sidebar (a portal), so it neither gets
+          clipped nor widens the scrolling nav, which gave the collapsed sidebar a horizontal scrollbar. */}
+      {collapsed ? (
+        <Tooltip content={item.label} side="right" delayDuration={0}>
+          {button}
+        </Tooltip>
+      ) : (
+        button
+      )}
 
       {/* Sub-items dropdown — only when expanded and open */}
       {!collapsed && hasChildren && open && (
@@ -143,15 +156,6 @@ function NavItemRow({
         </ul>
       )}
 
-      {/* Tooltip — collapsed state only */}
-      {collapsed && (
-        <span
-          role="tooltip"
-          className="pointer-events-none absolute left-[calc(100%+12px)] top-1/2 z-[100] -translate-y-1/2 whitespace-nowrap rounded-md bg-surface-inverse px-2.5 py-[5px] text-[13px] font-medium text-white opacity-0 shadow-tooltip transition-opacity group-hover/item:opacity-100 group-focus-within/item:opacity-100"
-        >
-          {item.label}
-        </span>
-      )}
     </li>
   );
 }
@@ -207,7 +211,7 @@ export function AppSidebar({
       )}
 
       {/* ── Navigation ──────────────────────────────────────────────────── */}
-      <nav className="flex-1 overflow-y-auto px-2.5 pt-3">
+      <nav className="flex-1 overflow-y-auto overflow-x-hidden px-2.5 pt-3">
         {groups.map((g, gi) => (
           <div key={g.title ?? gi} className={cn(gi > 0 && 'mt-4')}>
             {g.title && !collapsed && (
