@@ -1,0 +1,32 @@
+/* E-Commerce module styles carried over from the source globals.css, scoped to the module
+   so they cannot affect other modules. Orange focus colour re-themed to the primary token (D-03). */
+
+/* Form fields: one focus style everywhere, including inputs styled inline. */
+.ecommerce-module
+  :is(
+    input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='color']),
+    select,
+    textarea
+  ):focus-visible {
+  border-color: var(--color-primary) !important;
+  box-shadow: var(--shadow-focus);
+  outline: none;
+}
+
+/* Invoice printing: only the invoice is printed ("Download PDF" → Save as PDF).
+   Applies only while an invoice (.print-area) is on screen. */
+@media print {
+  body:has(.print-area) * {
+    visibility: hidden !important;
+  }
+  .print-area,
+  .print-area * {
+    visibility: visible !important;
+  }
+  .print-area {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    padding: 24px;
+  }
+}
