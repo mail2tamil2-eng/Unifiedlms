@@ -28,36 +28,41 @@ export function Dashboard() {
         <Hero userName={userName} onCreateCourse={onCreateCourse} />
       </motion.div>
 
-      {/* Stats Grid */}
+      {/* Stats Grid: every card fills its grid cell, so all four are the same height */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.1 }}
+          className="h-full"
         >
           <StatWidget
             label="Total Course Created"
             value={totalPublished}
             icon={FileCheck}
             tone="blue"
+            className="h-full"
           />
         </motion.div>
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.2 }}
+          className="h-full"
         >
           <StatWidget
             label="Total course in Draft"
             value={totalDraft}
             icon={Clock}
             tone="amber"
+            className="h-full"
           />
         </motion.div>
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.3 }}
+          className="h-full"
         >
           <StatWidget
             label="Used vs Available License"
@@ -65,13 +70,14 @@ export function Dashboard() {
             hint={`${availableLicenses} Available license`}
             icon={XCircle}
             tone="pink"
+            className="h-full"
           />
         </motion.div>
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.4 }}
-          className="lg:col-span-1"
+          className="h-full lg:col-span-1"
         >
           <RecentCourse />
         </motion.div>

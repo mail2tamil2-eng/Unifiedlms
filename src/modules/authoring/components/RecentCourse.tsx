@@ -3,7 +3,7 @@ import { motion } from 'motion/react';
 
 export function RecentCourse() {
   return (
-    <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 hover:shadow-md transition-all duration-200">
+    <div className="h-full bg-white rounded-2xl p-6 shadow-sm border border-gray-100 hover:shadow-md transition-all duration-200">
       <h3 className="text-lg font-bold text-gray-800 mb-4">Recently Created Course</h3>
       
       <div className="flex items-start gap-4">

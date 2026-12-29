@@ -34,8 +34,9 @@ export function CourseCountTiles({ counts }: { counts: readonly { label: string;
   return (
     <ul aria-label="Your courses" className="m-0 grid list-none grid-cols-3 gap-3 p-0">
       {counts.map((c) => (
-        <li key={c.label}>
-          <StatTile tone="white" layout="label-first" label={c.label} value={<><span className="sr-only">{c.done} completed of </span><span aria-hidden>{c.done}/</span>{c.total}</>} />
+        // Each tile fills its cell, so a label that wraps to two lines doesn't make the tiles uneven.
+        <li key={c.label} className="h-full">
+          <StatTile className="h-full" tone="white" layout="label-first" label={c.label} value={<><span className="sr-only">{c.done} completed of </span><span aria-hidden>{c.done}/</span>{c.total}</>} />
         </li>
       ))}
     </ul>

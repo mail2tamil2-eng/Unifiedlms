@@ -201,3 +201,12 @@ test.describe('Admin — Report', () => {
     }
   });
 });
+
+test('the course count tiles are the same height when a label wraps', async ({ page }) => {
+  await withSession(page, ADMIN_SESSION);
+  await page.goto('/dashboard');
+  const tiles = page.getByRole('list', { name: 'Your courses' }).getByRole('listitem');
+  await expect(tiles).toHaveCount(3);
+  const heights = await tiles.evaluateAll((items) => items.map((li) => Math.round(li.firstElementChild!.getBoundingClientRect().height)));
+  expect(new Set(heights).size).toBe(1);
+});

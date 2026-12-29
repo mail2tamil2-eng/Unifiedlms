@@ -275,3 +275,14 @@ test.describe('Content Authoring — accessibility', () => {
   }
 });
 
+
+test('the four dashboard cards are the same height', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await withSession(page, CREATOR_SESSION);
+  await page.goto('/authoring');
+  const row = page.getByText('Recently Created Course').locator('xpath=ancestor::div[contains(@class,"grid")][1]');
+  await expect(row).toBeVisible();
+  const heights = await row.evaluate((g) => [...g.children].map((c) => Math.round(c.firstElementChild!.getBoundingClientRect().height)));
+  expect(heights).toHaveLength(4);
+  expect(new Set(heights).size).toBe(1);
+});
