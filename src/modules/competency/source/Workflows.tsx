@@ -1,0 +1,953 @@
+import { statusText } from "./displayText";
+﻿import { AssignmentConfiguration } from "./AssignmentConfiguration";
+export { Reports } from "./AdminReports";
+import { personKey } from "./managerModel";
+import { Fragment, useEffect, useRef, useState } from "react";
+import {
+  Plus,
+  BookOpen,
+  CheckCircle2,
+  FileText,
+  Pencil,
+  Copy,
+  Trash2,
+  Ban,
+  Layers,
+  AlertTriangle,
+  Target,
+} from "lucide-react";
+import { notify as toast } from "@/design-system";
+import { type Data, uid, progress, contentMissing } from "./model";
+import {
+  type WorkflowData,
+  type Plan,
+  type Proof,
+  requiredCourses,
+  matching,
+  completeCourse,
+  updateCurrent,
+} from "./workflowModel";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "./dialog";
+type Props = {
+  data: Data;
+  work: WorkflowData;
+  save: (data: Data, work: WorkflowData, message: string) => boolean;
+};
+export function RoleMapping({ data, work, save }: Props) {
+  const formRef = useRef<HTMLDivElement>(null);
+  const [draft, setDraft] = useState<Plan | null>(null),
+    [error, setError] = useState(""),
+    [inactivatingPlan, setInactivatingPlan] = useState<Plan | null>(null),
+    [deletingPlan, setDeletingPlan] = useState<Plan | null>(null);
+  useEffect(() => {
+    if (error) formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [error]);
+  const today = new Date().toLocaleDateString("en-CA");
+  const started = (p: Plan) =>
+    data.assignments.some(
+      (a) =>
+        (p.assignedEmployeeIds && a.employeeId
+          ? p.assignedEmployeeIds.includes(a.employeeId)
+          : p.assignedNames.includes(a.name)) &&
+        p.skills.some((s) => s.skillId === a.skillId) &&
+        !!a.current,
+    );
+  const planIsProtected = (p: Plan) =>
+    data.assignments.some(
+      (a) =>
+        (p.assignedEmployeeIds && a.employeeId
+          ? p.assignedEmployeeIds.includes(a.employeeId)
+          : p.assignedNames.includes(a.name)) &&
+        p.skills.some((s) => s.skillId === a.skillId),
+    );
+  function begin(p?: Plan) {
+    setError("");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    setDraft(
+      p
+        ? {
+            ...structuredClone(p),
+            hasEndDate: !!p.end,
+            location: "",
+            type: p.method === "Manual" ? "Static" : p.type,
+          }
+        : {
+            id: uid(),
+            name: "",
+            start: today,
+            end: "",
+            hasEndDate: false,
+            cohort: "",
+            method: "Auto",
+            type: "Static",
+            department: "",
+            role: "",
+            location: "",
+            employeeIds: [],
+            skills: [],
+            status: "Active",
+            assignedNames: [],
+            departments: [],
+            roles: [],
+            cohorts: [],
+          },
+    );
+  }
+  const audience = draft ? matching(work, draft) : [];
+
+  function validate() {
+    if (!draft) return false;
+    if (!draft.name.trim() || !draft.skills.length || draft.skills.some((s) => !s.expected) || !draft.start || (draft.hasEndDate && !draft.end)) {
+      setError("Enter a name, select skills and their expected levels, and choose dates.");
+      return false;
+    }
+    if (draft.end && draft.end < draft.start) { setError("End date must be on or after start date."); return false; }
+    if (draft.method === "Manual" && !draft.employeeIds.length) { setError("Select at least one learner."); return false; }
+    if (draft.method === "Auto" && !draft.department && !draft.role && !draft.cohort && !draft.departments?.length && !draft.roles?.length && !draft.cohorts?.length) {
+      setError("Choose at least one audience criterion (department, role, or cohort)."); return false;
+    }
+    const old = work.plans.find((p) => p.id === draft.id);
+    if (old && started(old) && old.skills.some((s) => !draft.skills.some((x) => x.skillId === s.skillId && x.expected === s.expected))) {
+      setError("Learning has started. Existing skill mappings must remain unchanged; you can add more skills."); return false;
+    }
+    setError(""); return true;
+  }
+  function assign() {
+    if (!draft || !validate()) return;
+    const existing = work.plans.some((p) => p.id === draft.id);
+    const plan = {
+      ...draft,
+      name: draft.name.trim(),
+      assignedEmployeeIds: audience.map((e) => e.id),
+      assignedNames: [
+        ...new Set([...draft.assignedNames, ...audience.map((e) => e.name)]),
+      ],
+    };
+    let assignments = [...data.assignments];
+    if (plan.start <= today && (!plan.end || plan.end >= today))
+      for (const e of audience)
+        for (const s of plan.skills) {
+          const existing = assignments.find(
+            (a) =>
+              (a.employeeId
+                ? a.employeeId === e.id
+                : a.name === e.name && a.department === e.department) &&
+              a.skillId === s.skillId,
+          );
+          if (existing) {
+            if (
+              data.levels.findIndex((l) => l.id === s.expected) >
+              data.levels.findIndex((l) => l.id === existing.expected)
+            )
+              assignments[assignments.indexOf(existing)] = {
+                ...existing,
+                expected: s.expected,
+                completedDate: undefined,
+              };
+          } else
+            assignments.push({
+              id: uid(),
+              employeeId: e.id,
+              assignedDate: new Date().toISOString(),
+              name: e.name,
+              department: e.department,
+              skillId: s.skillId,
+              expected: s.expected,
+              current: "",
+            });
+        }
+    if (
+      save(
+        { ...data, assignments },
+        {
+          ...work,
+          plans: existing
+            ? work.plans.map((p) => (p.id === plan.id ? plan : p))
+            : [...work.plans, plan],
+        },
+        plan.start > today ? "Assignment scheduled" : "Assignment saved",
+      )
+    )
+      setDraft(null);
+  }
+  if (draft) return (
+    <section className="cm-inline-form cm-role-form" ref={formRef}>
+      <div className="cm-inline-form-head">
+        <button type="button" className="cm-text-button cm-inline-back" onClick={() => setDraft(null)}>
+          ← Assignments
+        </button>
+        <h2>{draft.name.trim() || "New Assignment"}</h2>
+        <p className="cm-inline-form-meta">
+          {audience.length} matching learner{audience.length !== 1 ? "s" : ""} · {draft.skills.length} skill{draft.skills.length !== 1 ? "s" : ""}
+        </p>
+      </div>
+      {error && <div className="cm-error" role="alert">{error}</div>}
+      <AssignmentConfiguration data={data} work={work} draft={draft} onChange={setDraft} />
+      <div className="cm-inline-form-actions">
+        <button className="cm-button" onClick={() => setDraft(null)}>Cancel</button>
+        <button className="cm-button primary" onClick={assign}>Save &amp; Assign</button>
+      </div>
+    </section>
+  );
+
+  return (
+    <section className="cm-card cm-role-mapping">
+      <div className="cm-section-head">
+        <div>
+          <h2>Competency → Role Mapping</h2>
+          <p>Choose required skills, define expectations, and assign them to the right people.</p>
+        </div>
+        <button className="cm-button primary" onClick={() => begin()}>
+          <Plus size={16} />
+          Create Assignment
+        </button>
+      </div>
+      {!work.plans.length ? (
+        <div className="cm-empty">
+          <h3>Give Every Role a Clear Growth Path</h3>
+          <p>Start with a competency, then choose skills and your target audience.</p>
+          <button className="cm-button" onClick={() => begin()}>
+            Create Your First Assignment
+          </button>
+        </div>
+      ) : (
+        <div className="cm-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Assignment</th>
+                <th>Audience</th>
+                <th>Skills</th>
+                <th>Status</th>
+                <th style={{ textAlign: "right" }}>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {work.plans.map((p) => (
+                <tr key={p.id}>
+                  <td>
+                    <strong>{p.name}</strong>
+                    <small>{p.start} → {p.end}</small>
+                  </td>
+                  <td>
+                    {p.method} · {p.type}
+                    <small>{p.assignedNames.length} learners</small>
+                  </td>
+                  <td>{p.skills.length}</td>
+                  <td>
+                    <span className={"cm-badge " + p.status.toLowerCase()}>{statusText(p.status)}</span>
+                  </td>
+                  <td>
+                    <div className="cm-row-actions">
+                      <button className="cm-icon-button" title="Edit" aria-label={"Edit " + p.name} onClick={() => begin(p)}>
+                        <Pencil size={15} />
+                      </button>
+                      <button className="cm-icon-button" title="Duplicate" aria-label={"Duplicate " + p.name}
+                        onClick={() => begin({ ...p, id: uid(), name: p.name + " (copy)", assignedNames: [], employeeIds: [] })}>
+                        <Copy size={15} />
+                      </button>
+                      {p.status === "Active" && (
+                        <button className="cm-icon-button" title="Inactivate" aria-label={"Inactivate " + p.name}
+                          onClick={() => setInactivatingPlan(p)}>
+                          <Ban size={15} />
+                        </button>
+                      )}
+                      <button className="cm-icon-button danger" title="Delete" aria-label={"Delete " + p.name}
+                        onClick={() => setDeletingPlan(p)}>
+                        <Trash2 size={15} />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {/* Inactivate assignment confirmation */}
+      {inactivatingPlan && (
+        <Dialog open onOpenChange={(open) => { if (!open) setInactivatingPlan(null); }}>
+          <DialogContent className="cm-dialog">
+            <DialogHeader>
+              <DialogTitle>Are You Sure You Want to Inactivate {inactivatingPlan.name}?</DialogTitle>
+              <DialogDescription>
+                The assignment will no longer apply to new users or trigger new learning assignments.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="cm-dialog-actions">
+              <button className="cm-button" onClick={() => setInactivatingPlan(null)}>Cancel</button>
+              <button
+                className="cm-button destructive"
+                onClick={() => {
+                  save(
+                    data,
+                    { ...work, plans: work.plans.map((x) => x.id === inactivatingPlan.id ? { ...x, status: "Inactive" } : x) },
+                    "Assignment inactivated",
+                  );
+                  setInactivatingPlan(null);
+                }}
+              >
+                Inactivate
+              </button>
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
+
+      {/* Delete assignment confirmation */}
+      {deletingPlan && (
+        <Dialog open onOpenChange={(open) => { if (!open) setDeletingPlan(null); }}>
+          <DialogContent className="cm-dialog">
+            <DialogHeader>
+              <DialogTitle>
+                {planIsProtected(deletingPlan)
+                  ? `${deletingPlan.name} is assigned to learners or progress exists, so it cannot be deleted.`
+                  : `Are you sure you want to delete ${deletingPlan.name}?`}
+              </DialogTitle>
+              {!planIsProtected(deletingPlan) && (
+                <DialogDescription>
+                  This will permanently remove the skill-to-role assignment.
+                </DialogDescription>
+              )}
+            </DialogHeader>
+            <div className="cm-dialog-actions">
+              <button className="cm-button" onClick={() => setDeletingPlan(null)}>Cancel</button>
+              {!planIsProtected(deletingPlan) && (
+                <button
+                  className="cm-button destructive"
+                  onClick={() => {
+                    save(
+                      data,
+                      { ...work, plans: work.plans.filter((x) => x.id !== deletingPlan.id) },
+                      "Assignment deleted",
+                    );
+                    setDeletingPlan(null);
+                  }}
+                >
+                  Delete
+                </button>
+              )}
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
+    </section>
+  );
+}
+export function Learning({
+  data,
+  work,
+  save,
+  manager = false,
+  learnerKey,
+  onLearnerChange,
+}: Props & {
+  manager?: boolean;
+  learnerKey?: string;
+  onLearnerChange?: (value: string) => void;
+}) {
+  const people = [
+    ...new Map(data.assignments.map((a) => [personKey(a), a])).entries(),
+  ];
+  const [localKey, setLocalKey] = useState(""),
+    [skillView, setSkillView] = useState<"skill" | "competency">("skill"),
+    [submission, setSubmission] = useState<{ assignmentId: string } | null>(null),
+    [file, setFile] = useState<File | null>(null),
+    [remark, setRemark] = useState<Record<string, string>>({}),
+    [busy, setBusy] = useState(false),
+    [error, setError] = useState("");
+  const requestedKey = learnerKey ?? localKey;
+  const selectedKey = people.some(([id]) => id === requestedKey)
+    ? requestedKey
+    : people[0]?.[0] || "";
+  const assignments = data.assignments.filter(
+    (a) => personKey(a) === selectedKey,
+  );
+  async function submit() {
+    if (!file || !submission) return;
+    setError("");
+    if (
+      file.size > 1024 * 1024 ||
+      !["application/pdf", "image/png", "image/jpeg"].includes(file.type)
+    ) {
+      setError("Use a PDF, PNG or JPEG file under 1 MB for this prototype.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const document = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+      const proof: Proof = {
+        id: uid(),
+        assignmentId: submission.assignmentId,
+        fileName: file.name,
+        document,
+        status: "Under Review",
+        remarks: "",
+        submitted: new Date().toISOString().slice(0, 10),
+      };
+      if (
+        save(
+          data,
+          { ...work, proofs: [...work.proofs, proof] },
+          "Proof submitted for review",
+        )
+      ) {
+        setSubmission(null);
+        setFile(null);
+      }
+    } catch {
+      setError("Unable to read this file. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  function review(p: Proof, approved: boolean) {
+    if (!approved && !remark[p.id]?.trim()) {
+      toast.error("Add a reason so the learner knows what to do next.");
+      return;
+    }
+    const updated = {
+      ...work,
+      proofs: work.proofs.map((x) =>
+        x.id === p.id
+          ? {
+              ...x,
+              status: approved ? ("Approved" as const) : ("Rejected" as const),
+              remarks: remark[p.id]?.trim() || "",
+            }
+          : x,
+      ),
+    };
+    const next =
+      approved && p.courseId
+        ? completeCourse(data, updated, p.assignmentId, p.courseId)
+        : { data, work: updated };
+    save(
+      next.data,
+      next.work,
+      approved
+        ? "Proof approved. Course completed."
+        : "Proof rejected with feedback.",
+    );
+  }
+  return (
+    <section className={`cm-card${!manager ? " cm-learner" : ""}`}>
+      {manager ? (
+        <div className="cm-section-head">
+          <div>
+            <h2>Team Skill Progress</h2>
+            <p>Review evidence and help reportees close their skill gaps.</p>
+          </div>
+          <select
+            aria-label="Select Reportee"
+            value={selectedKey}
+            onChange={(e) => (onLearnerChange || setLocalKey)(e.target.value)}
+          >
+            {people.map(([id, a]) => (
+              <option key={id} value={id}>{a.name} · {a.department}</option>
+            ))}
+          </select>
+        </div>
+      ) : (() => {
+        const firstA = assignments[0] ?? people[0]?.[1];
+        const emp = firstA
+          ? work.employees.find(
+              (e) => e.id === firstA.employeeId || (e.name === firstA.name && e.department === firstA.department),
+            )
+          : null;
+        const achieved = assignments.filter((a) => progress(data, a) === "Completed").length;
+        const inProgress = assignments.filter((a) => progress(data, a) === "In Progress").length;
+        const notStarted = assignments.filter((a) => progress(data, a) === "Yet to Start").length;
+        const pct = assignments.length ? Math.round((achieved / assignments.length) * 100) : 0;
+        const matchingPaths = emp?.role
+          ? (work.careerPaths ?? []).filter((cp) => cp.status === "Active" && cp.roles.includes(emp.role))
+          : [];
+        const cp = matchingPaths[0] ?? null;
+        const roleIdx = cp ? cp.roles.indexOf(emp!.role) : -1;
+        const isLast = cp ? roleIdx === cp.roles.length - 1 : false;
+        const nextRole = cp && !isLast ? cp.roles[roleIdx + 1] : null;
+        const threshold = cp && !isLast ? cp.thresholds[roleIdx] : null;
+        return (
+          <div className="cm-learner-header">
+            {/* Title + selector row */}
+            <div className="cm-learner-header-top">
+              <div className="cm-learner-title-block">
+                <h2>My Skills &amp; Learning Plan</h2>
+                <p>Track your skills, close learning gaps, and achieve your learning goals.</p>
+              </div>
+              <select
+                aria-label="Preview Learner"
+                value={selectedKey}
+                onChange={(e) => (onLearnerChange || setLocalKey)(e.target.value)}
+              >
+                {people.map(([id, a]) => (
+                  <option key={id} value={id}>{a.name} · {a.department}</option>
+                ))}
+              </select>
+            </div>
+
+            {/* My career path widget */}
+            {cp && emp?.role && (
+              <div className="cm-cp-widget">
+                <span className="cm-cp-title">My Career Path</span>
+                <div className="cm-cp-roles">
+                  {cp.roles.map((role, i) => {
+                    const state = i < roleIdx ? "past" : i === roleIdx ? "current" : i === roleIdx + 1 ? "next" : "future";
+                    const badge = state === "past" ? "Completed" : state === "current" ? "Current role" : state === "next" ? "Next role" : "Upcoming";
+                    return (
+                      <Fragment key={i}>
+                        <div className={`cm-cp-role ${state}`}>
+                          <span className="cm-cp-role-num">
+                            {state === "past" ? <CheckCircle2 size={10} /> : i + 1}
+                          </span>
+                          <span className="cm-cp-role-name">{role}</span>
+                          <span className="cm-cp-role-badge">{badge}</span>
+                        </div>
+                        {i < cp.roles.length - 1 && (
+                          <span className="cm-cp-chevron" aria-hidden="true">›</span>
+                        )}
+                      </Fragment>
+                    );
+                  })}
+                </div>
+                <div className="cm-cp-progress-row">
+                  <span className="cm-cp-progress-label">Role Competency Progress</span>
+                  <progress className="cm-cp-progress-bar" max={100} value={pct} aria-label="Role Competency Progress" />
+                  <span className="cm-cp-progress-pct">{pct}%</span>
+                </div>
+                {nextRole && threshold !== null && (
+                  <p className="cm-cp-hint">Complete {threshold}% of your current role competencies to unlock the next role.</p>
+                )}
+              </div>
+            )}
+
+            {/* Stats row */}
+            {assignments.length > 0 && (
+              <div className="cm-learner-header-metrics">
+                {!cp && (
+                  <div className="cm-learner-progress-ring">
+                    <svg viewBox="0 0 64 64" aria-hidden="true">
+                      <circle cx="32" cy="32" r="26" fill="none" stroke="var(--color-primary-soft-hover)" strokeWidth="7" />
+                      {pct > 0 && (
+                        <circle
+                          cx="32" cy="32" r="26" fill="none"
+                          stroke="var(--color-primary-strong)" strokeWidth="7"
+                          strokeDasharray={`${2 * Math.PI * 26 * pct / 100} ${2 * Math.PI * 26}`}
+                          strokeLinecap="round"
+                          transform="rotate(-90 32 32)"
+                        />
+                      )}
+                      <text x="32" y="37" textAnchor="middle" className="cm-lp-donut-txt">{pct}%</text>
+                    </svg>
+                    <span>Overall Progress</span>
+                  </div>
+                )}
+                <div className="cm-learner-stat-grid">
+                  <div className="cm-learner-stat-card cm-lsc--total">
+                    <strong>{assignments.length}</strong>
+                    <span>Assigned Skills</span>
+                  </div>
+                  <div className="cm-learner-stat-card cm-lsc--achieved">
+                    <strong>{achieved}</strong>
+                    <span>Achieved</span>
+                  </div>
+                  <div className="cm-learner-stat-card cm-lsc--progress">
+                    <strong>{inProgress}</strong>
+                    <span>In Progress</span>
+                  </div>
+                  <div className="cm-learner-stat-card cm-lsc--notstarted">
+                    <strong>{notStarted}</strong>
+                    <span>Not Started</span>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        );
+      })()}
+      {manager && (
+        <p className="cm-hint">
+          Manager preview · All demo employees are shown. Production access must be limited to authorized reportees.
+        </p>
+      )}
+
+      {/* View toggle — learner only */}
+      {!manager && assignments.length > 0 && (
+        <div className="cm-view-toggle" role="group" aria-label="View Mode">
+          <button
+            className={skillView === "skill" ? "active" : ""}
+            aria-pressed={skillView === "skill"}
+            onClick={() => setSkillView("skill")}
+          >
+            <Target size={15} /> Skill View
+          </button>
+          <button
+            className={skillView === "competency" ? "active" : ""}
+            aria-pressed={skillView === "competency"}
+            onClick={() => setSkillView("competency")}
+          >
+            <Layers size={15} /> Competency View
+          </button>
+        </div>
+      )}
+
+
+      {/* Competency view — grouped by competency */}
+      {!manager && skillView === "competency" && (() => {
+        const grouped = new Map<string, typeof assignments>();
+        for (const a of assignments) {
+          const skill = data.skills.find((s) => s.id === a.skillId);
+          const cId = skill?.competencyId || "__none__";
+          if (!grouped.has(cId)) grouped.set(cId, []);
+          grouped.get(cId)!.push(a);
+        }
+        return (
+          <div className="cm-competency-view">
+            {[...grouped.entries()].map(([cId, items]) => {
+              const comp = data.competencies.find((c) => c.id === cId);
+              const done = items.filter((a) => progress(data, a) === "Completed").length;
+              const ip = items.filter((a) => progress(data, a) === "In Progress").length;
+              const pct = items.length ? Math.round((done / items.length) * 100) : 0;
+              const compStatus = done === items.length ? "Completed" : ip > 0 ? "In Progress" : "Not Started";
+              return (
+                <div key={cId} className="cm-competency-group">
+                  <div className="cm-competency-group-header">
+                    <div>
+                      <strong>{comp?.name || "Uncategorised"}</strong>
+                      <span className="cm-category">{items.length} Skill{items.length !== 1 ? "s" : ""}</span>
+                      <span className={`cm-badge ${compStatus === "Completed" ? "active" : compStatus === "In Progress" ? "draft" : ""}`}>
+                        {statusText(compStatus)}
+                      </span>
+                    </div>
+                    <div className="cm-competency-group-progress">
+                      <progress max={100} value={pct} aria-label={`${comp?.name} progress`} />
+                      <span>{pct}%</span>
+                    </div>
+                  </div>
+                  <div className="cm-competency-skills">
+                    {items.map((a) => {
+                      const skill = data.skills.find((s) => s.id === a.skillId);
+                      const st = progress(data, a);
+                      const gap = data.levels.findIndex((l) => l.id === a.expected) - data.levels.findIndex((l) => l.id === a.current);
+                      const missing = contentMissing(data, work, a);
+                      return (
+                        <div key={a.id} className="cm-competency-skill-row">
+                          <span><strong>{skill?.name}</strong></span>
+                          <span className="cm-skill-progress-detail">
+                            {a.current ? data.levels.find((l) => l.id === a.current)?.name : "Not Assessed"}
+                            {" → "}
+                            {data.levels.find((l) => l.id === a.expected)?.name}
+                            {missing && <span className="cm-content-missing"><AlertTriangle size={12} /> Content Missing</span>}
+                          </span>
+                          <span className={`cm-badge ${st === "Completed" ? "active" : st === "In Progress" ? "draft" : ""}`}>{statusText(st)}</span>
+                          {st !== "Completed" && gap > 0 && <span className="cm-gap-chip">{gap} Level{gap !== 1 ? "s" : ""} To Go</span>}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        );
+      })()}
+
+      {(manager || skillView === "skill") && assignments.map((a) => {
+        const courses = requiredCourses(data, work, a);
+        const done = work.completed[a.id] || [];
+        const currentIndex = data.levels.findIndex((l) => l.id === a.current);
+        const expectedIndex = data.levels.findIndex((l) => l.id === a.expected);
+        return (
+          <article className="cm-learning-card" key={a.id}>
+            <div className="cm-section-head">
+              <div>
+                <h3>{data.skills.find((s) => s.id === a.skillId)?.name}</h3>
+                <p>
+                  {a.current === a.expected
+                    ? (data.levels.find((l) => l.id === a.current)?.name || "Not assessed")
+                    : (data.levels.find((l) => l.id === a.current)?.name || "Not assessed") + " → " + (data.levels.find((l) => l.id === a.expected)?.name ?? "")}
+                </p>
+              </div>
+              <div className="cm-head-actions">
+                {!manager && (() => {
+                  const skillProof = work.proofs
+                    .filter((p) => p.assignmentId === a.id && !p.courseId)
+                    .at(-1);
+                  if (progress(data, a) === "Completed") return null;
+                  return (
+                    <button
+                      className="cm-button cm-button-sm"
+                      disabled={skillProof?.status === "Under Review"}
+                      title={skillProof?.status === "Under Review" ? "Proof Already Submitted — Awaiting Review" : ""}
+                      onClick={() => {
+                        setError("");
+                        setFile(null);
+                        setSubmission({ assignmentId: a.id });
+                      }}
+                    >
+                      {skillProof?.status === "Under Review" ? "Under Review" : "Submit Proof"}
+                    </button>
+                  );
+                })()}
+                <span
+                  className={
+                    "cm-badge " +
+                    (progress(data, a) === "Completed" ? "active" : "draft")
+                  }
+                >
+                  {progress(data, a)}
+                  {a.updatedBy ? " · Updated by " + a.updatedBy : ""}
+                </span>
+              </div>
+            </div>
+            <div className="cm-level-track">
+              {data.levels.map((l, i) => (
+                <div
+                  key={l.id}
+                  className={
+                    i <= currentIndex
+                      ? "done"
+                      : i > expectedIndex
+                        ? "beyond"
+                        : ""
+                  }
+                >
+                  <span>
+                    {i <= currentIndex ? <CheckCircle2 size={17} /> : i + 1}
+                  </span>
+                  <strong>{l.name}</strong>
+                  <small>
+                    {
+                      data.skills.find((s) => s.id === a.skillId)?.levels?.[
+                        l.id
+                      ]
+                    }
+                  </small>
+                </div>
+              ))}
+            </div>
+            {manager && (
+              <label className="cm-manager-level">
+                Update Current Level
+                <select
+                  aria-label={"Manager current level for " + a.skillId}
+                  value={a.current}
+                  onChange={(e) => {
+                    const next = updateCurrent(
+                      data,
+                      work,
+                      a.id,
+                      e.target.value,
+                      "Manager",
+                    );
+                    save(
+                      next.data,
+                      next.work,
+                      "Current level updated by manager",
+                    );
+                  }}
+                >
+                  <option value="">Not Recorded</option>
+                  {data.levels.slice(0, expectedIndex + 1).map((l) => (
+                    <option key={l.id} value={l.id}>
+                      {l.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {!a.current && (
+              <p className="cm-hint cm-not-assessed">
+                Not assessed — your administrator or manager needs to record your current level before your learning plan can be generated.
+              </p>
+            )}
+            {a.current &&
+              currentIndex < expectedIndex && (() => {
+                const missingLevels = data.levels
+                  .slice(currentIndex + 1, expectedIndex + 1)
+                  .filter((l) => !work.courses.some((c) => c.mappings.some((m) => m.skillId === a.skillId && m.levelId === l.id)));
+                if (!missingLevels.length) return null;
+                const skillName = data.skills.find((s) => s.id === a.skillId)?.name || "this skill";
+                const compName = data.competencies.find((c) => c.id === data.skills.find((s) => s.id === a.skillId)?.competencyId)?.name || "";
+                return (
+                  <p className="cm-hint cm-content-missing-hint">
+                    <AlertTriangle size={14} />
+                    {" "}Learning unavailable — required learning for {skillName} ({missingLevels.map((l) => l.name).join(", ")}) under {compName} has not been configured. Please contact your administrator.
+                  </p>
+                );
+              })()}
+            {courses.length > 0 && (
+              <div className="cm-course-table-wrap">
+                <table className="cm-course-table">
+                  <thead>
+                    <tr>
+                      <th>Course</th>
+                      <th>Level</th>
+                      <th>Duration</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {courses.map((c) => {
+                      const proof = work.proofs
+                        .filter((p) => p.assignmentId === a.id && p.courseId === c.id)
+                        .at(-1);
+                      const status = done.includes(c.id)
+                        ? "Completed"
+                        : proof?.status ?? "Not Started";
+                      const statusClass = done.includes(c.id)
+                        ? "active"
+                        : proof
+                          ? "draft"
+                          : "pending";
+                      return (
+                        <tr key={c.id}>
+                          <td>
+                            <div className="cm-ct-course">
+                              <BookOpen size={14} />
+                              {c.name}
+                            </div>
+                          </td>
+                          <td><span className="cm-level-badge">{c.level.name}</span></td>
+                          <td className="cm-ct-dur">{c.duration}</td>
+                          <td><span className={`cm-badge cm-badge-sm ${statusClass}`}>{statusText(status)}</span></td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </article>
+        );
+      })}
+
+
+      {manager && (
+        <>
+          <h3>Proof Submissions</h3>
+          {!work.proofs.length && (
+            <p>
+              No submissions yet. Learners can submit a certificate from their
+              learning plan.
+            </p>
+          )}
+          {work.proofs
+            .filter((p) => assignments.some((a) => a.id === p.assignmentId))
+            .map((p) => (
+              <div key={p.id} className="cm-learning-card">
+                <div className="cm-section-head">
+                  <div>
+                    <strong>
+                      {work.courses.find((c) => c.id === p.courseId)?.name}
+                    </strong>
+                    <p>
+                      {p.submitted} · {p.fileName}
+                    </p>
+                  </div>
+                  <span className="cm-badge">{statusText(p.status)}</span>
+                </div>
+                <a className="cm-link" href={p.document} download={p.fileName}>
+                  <FileText size={16} />
+                  Download submitted proof
+                </a>
+                {p.status === "Under Review" ? (
+                  <>
+                    <label>
+                      Review Remarks
+                      <textarea
+                        value={remark[p.id] || ""}
+                        onChange={(e) =>
+                          setRemark({ ...remark, [p.id]: e.target.value })
+                        }
+                        placeholder="Required when rejecting evidence"
+                      />
+                    </label>
+                    <div className="cm-actions">
+                      <button
+                        className="cm-button"
+                        onClick={() => review(p, false)}
+                      >
+                        Reject with Feedback
+                      </button>
+                      <button
+                        className="cm-button primary"
+                        onClick={() => review(p, true)}
+                      >
+                        Approve Proof
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <p>{p.remarks || "Review complete"}</p>
+                )}
+              </div>
+            ))}
+        </>
+      )}
+      {submission && (
+        <Dialog
+          open
+          onOpenChange={(open) => {
+            if (!open && !busy) setSubmission(null);
+          }}
+        >
+          <DialogContent className="cm-dialog">
+            <DialogHeader>
+              <DialogTitle>Submit Proof of Completion</DialogTitle>
+              <DialogDescription>
+                Upload a certificate or supporting document for your manager to
+                review.
+              </DialogDescription>
+            </DialogHeader>
+            <label>
+              Certificate or Document
+              <input
+                type="file"
+                accept=".pdf,.png,.jpg,.jpeg"
+                onChange={(e) => setFile(e.target.files?.[0] || null)}
+              />
+            </label>
+            <p className="cm-hint">
+              PDF, PNG or JPEG · Up to 1 MB. Stored in this browser for the
+              prototype.
+            </p>
+            {error && (
+              <p className="cm-error" role="alert">
+                {error}
+              </p>
+            )}
+            <div className="cm-dialog-actions">
+              <button
+                className="cm-button"
+                disabled={busy}
+                onClick={() => setSubmission(null)}
+              >
+                Cancel
+              </button>
+              <button
+                className="cm-button primary"
+                disabled={!file || busy}
+                onClick={() => void submit()}
+              >
+                {busy ? "Saving…" : "Submit for Review"}
+              </button>
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
+    </section>
+  );
+}

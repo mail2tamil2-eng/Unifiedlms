@@ -1,0 +1,17 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Introduction" />
+
+# Axle KORP LMS: design system and modules
+
+This Storybook is the single source of truth for the unified LMS (see `AGENTS.md`).
+
+- **Foundations**: tokens (colour, type, spacing, radius). Phase 2.
+- **Components**: the shared SaaS component library. Phase 2.
+- **Shell**: app shell, header, navigation. Phase 3.
+- **Modules**: module screens, one migration phase at a time.
+
+Rules for every story: WCAG 2.2 AA with zero accessibility violations (`a11y.test = 'error'`), every
+variant, size and state shown, and no hard-coded colours outside the tokens.
+
+Decisions and open questions: `docs/DECISIONS.md`.
