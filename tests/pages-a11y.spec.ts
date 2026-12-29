@@ -16,7 +16,7 @@ test('home, user menu, demo banner and not-found page have no WCAG 2.2 AA violat
   await expect(page.getByRole('menu')).toBeVisible();
   await expectNoViolations(page);
   await page.getByRole('menuitemcheckbox', { name: 'Trainer' }).click();
-  await expect(page.getByRole('status').filter({ hasText: 'Demo preview' })).toBeVisible();
+  await expect(page.getByRole('banner').getByText('Trainer', { exact: true })).toBeVisible();
   await expectNoViolations(page);
 
   await page.goto('/nope');

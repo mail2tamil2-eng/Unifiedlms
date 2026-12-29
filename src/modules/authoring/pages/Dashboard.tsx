@@ -18,7 +18,7 @@ export function Dashboard() {
   const { totalPublished, totalDraft, usedLicenses, availableLicenses } = useCourseContext();
 
   return (
-    <div className="max-w-[1400px] mx-auto space-y-8">
+    <div className="space-y-8">
       {/* Hero Section */}
       <motion.div
         initial={{ opacity: 0 }}

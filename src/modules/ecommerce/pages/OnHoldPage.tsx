@@ -65,7 +65,7 @@ export function OnHoldPage() {
   const info = HOLDS[feature];
   if (!info) return null;
   return (
-    <div className="flex max-w-3xl flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <PageHeader title={info.title} badge={<span className="rounded-full border border-gray-300 bg-surface-muted px-2.5 py-0.5 text-[12px] font-semibold text-fg-body">On hold</span>} breadcrumbs={[{ label: 'Awaiting PM confirmation' }, { label: info.title }]} />
       <div className="flex items-start gap-3 rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
         <PauseCircle aria-hidden className="mt-0.5 size-6 shrink-0 text-primary-strong" />

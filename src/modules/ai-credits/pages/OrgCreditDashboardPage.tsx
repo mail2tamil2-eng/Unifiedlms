@@ -64,7 +64,7 @@ export default function OrgCreditDashboardPage({
   const offset = circumference * (1 - pct / 100);
 
   return (
-    <div className="max-w-4xl">
+    <div>
       {/* Alert Banner */}
       {alert && (
         <div className={`mb-6 flex items-start gap-3 rounded-xl border p-4 ${alert.bg} ${alert.border}`}>

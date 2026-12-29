@@ -25,7 +25,7 @@ export function EcommerceSettingsPage() {
     store.saveTenant({ ...t, permittedRoles: on ? [...t.permittedRoles, name] : t.permittedRoles.filter((r) => r !== name) });
 
   return (
-    <div className="flex max-w-3xl flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <PageHeader title="E-Commerce Settings" breadcrumbs={[{ label: 'E-Commerce' }, { label: 'Settings' }]} />
 
       <section className="flex flex-col gap-4 rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">

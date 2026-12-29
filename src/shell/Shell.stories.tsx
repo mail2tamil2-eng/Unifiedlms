@@ -1,9 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { createMemoryRouter, RouterProvider } from 'react-router';
-import { Eye } from 'lucide-react';
 import { SessionContext, type Session } from '@/platform/auth/session-context.ts';
 import { NotFoundPage } from '@/app/ErrorPages';
-import { DemoRoleBanner } from './DemoRoleBanner';
 import { LoginPage } from './LoginPage';
 import { PageTabs } from '@/platform/PageTabs';
 
@@ -51,8 +49,3 @@ export const Tabs: Story = {
   ),
 };
 
-export const DemoBanner: Story = {
-  name: 'Demo role banner',
-  parameters: { layout: 'padded' },
-  render: () => <DemoRoleBanner role="credit_manager" accountRole="site_admin" onReset={() => {}} icon={<Eye aria-hidden className="size-4" />} />,
-};

@@ -20,7 +20,7 @@ export default function SurveyResponsePage() {
   if (survey && (survey.status === 'yet_to_start' || survey.status === 'pending')) return <Navigate to={surveyPaths.take(survey.id)} replace />;
   if (!survey || survey.status !== 'completed') {
     return (
-      <div className="mx-auto max-w-3xl space-y-5">
+      <div className="space-y-5">
         <PageHeader title="My Response" onBack={back} />
         <div className="rounded-xl border border-border bg-white">
           <EmptyState icon={ClipboardList} title="No response to show" description="You haven't submitted this survey."
@@ -34,7 +34,7 @@ export default function SurveyResponsePage() {
   const answered = answeredCount(survey.questions, survey.answers);
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6 print:max-w-none">
+    <div className="space-y-6">
       <PageHeader
         title={survey.title}
         onBack={back}

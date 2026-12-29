@@ -16,7 +16,7 @@ export function CoursesPage() {
   const filterOptions = ['All Courses', 'Published', 'Draft', 'Archived', 'Recently Updated'];
 
   return (
-    <div className="max-w-[1400px] mx-auto space-y-6">
+    <div className="space-y-6">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}

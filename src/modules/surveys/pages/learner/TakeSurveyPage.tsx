@@ -28,7 +28,7 @@ export default function TakeSurveyPage() {
 function Unavailable({ title, description }: { title: string; description: string }) {
   const navigate = useNavigate();
   return (
-    <div className="mx-auto max-w-3xl space-y-5">
+    <div className="space-y-5">
       <PageHeader title="My Surveys" onBack={() => navigate(surveyPaths.mySurveys)} />
       <div className="rounded-xl border border-border bg-white">
         <EmptyState icon={ClipboardList} title={title} description={description}
@@ -88,7 +88,7 @@ function TakeSurvey({ id, onDone }: { id: number; onDone: () => void }) {
   };
 
   return (
-    <div ref={top} className="mx-auto max-w-3xl scroll-mt-6 space-y-5">
+    <div ref={top} className="scroll-mt-6 space-y-5">
       <PageHeader
         title={survey.title}
         onBack={() => navigate(surveyPaths.mySurveys)}

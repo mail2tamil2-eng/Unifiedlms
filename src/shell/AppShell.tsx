@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Outlet, useLocation, useMatches, useNavigate } from 'react-router';
-import { Eye, Home, LayoutGrid, LogOut, UserRound } from 'lucide-react';
+import { Home, LayoutGrid, LogOut, UserRound } from 'lucide-react';
 import logo from '@/assets/brand/axle-korp-logo.jpg';
 import logoMark from '@/assets/brand/axle-mark.svg';
 import { AppHeader, AppSidebar, AppToaster, DropdownMenu, type MenuEntry, type NavGroup } from '@/design-system';
@@ -9,7 +9,6 @@ import { useSession } from '@/platform/auth/session-context.ts';
 import { SIGN_IN_REQUIRED } from '@/platform/auth/sign-in-mode.ts';
 import type { ModuleContract, ShellRouteHandle } from '@/platform/module-contract.ts';
 import { moduleKey, readJSON, writeJSON } from '@/platform/storage.ts';
-import { DemoRoleBanner } from './DemoRoleBanner';
 import { activeNavId, buildNav, navId } from './nav.ts';
 
 const COLLAPSED_KEY = moduleKey('shell', 'sidebar-collapsed');
@@ -29,7 +28,7 @@ function initialCollapsed(): boolean {
  * the demo "view as" control, and the page outlet.
  */
 export function AppShell({ modules }: { modules: readonly ModuleContract[] }) {
-  const { user, role, demoRole, logout, setDemoRole } = useSession();
+  const { user, role, logout, setDemoRole } = useSession();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [collapsed, setCollapsed] = useState(initialCollapsed);
@@ -138,7 +137,7 @@ export function AppShell({ modules }: { modules: readonly ModuleContract[] }) {
           renderUserMenu={(trigger) => <DropdownMenu trigger={trigger} items={menu} modal={false} />}
           actions={headerActions.map(({ id, HeaderAction }) => HeaderAction && <HeaderAction key={id} />)}
         />
-        {demoRole && <DemoRoleBanner role={demoRole} accountRole={user.role} onReset={() => setDemoRole(null)} icon={<Eye aria-hidden className="size-4" />} />}
+        {/* No demo-role bar (D-34): the header shows the role being viewed, and the user menu switches back. */}
         </div>
         {/* The page scrolls inside <main>, so it is a tab stop (WCAG 2.1.1): pages with no links or buttons,
             like the dashboards, can still be scrolled from the keyboard. Workspace pages manage their own panes. */}

@@ -110,7 +110,7 @@ export function ProfilePage() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="mx-auto max-w-[1200px] space-y-6">
+      <div className="space-y-6">
         <PageHeader title="Profile" breadcrumbs={[{ label: 'Profile' }]} />
 
         <motion.section

@@ -31,7 +31,7 @@ export default function SurveyDetailsPage() {
 
   if (!survey) {
     return (
-      <div className="mx-auto max-w-[1280px] space-y-5">
+      <div className="space-y-5">
         <PageHeader title="Survey Management" onBack={back} />
         <div className="rounded-xl border border-border bg-white">
           <EmptyState icon={ClipboardList} title="Survey not found" description="It may have been deleted."
@@ -63,7 +63,7 @@ export default function SurveyDetailsPage() {
   };
 
   return (
-    <div className="mx-auto max-w-[1280px] space-y-6">
+    <div className="space-y-6">
       <div className="space-y-3">
       <PageHeader
         title={survey.title}

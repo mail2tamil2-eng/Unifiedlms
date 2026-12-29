@@ -389,7 +389,7 @@ export function AIQuizGeneratorPage() {
       />
       {/* Header */}
       <header className="bg-white border-b border-gray-200 sticky -top-6 -mx-8 -mt-6 z-30">
-        <div className="max-w-7xl mx-auto px-6 py-4">
+        <div className="px-8 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
               <button aria-label="Back" onClick={() => navigate(-1)} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
@@ -417,11 +417,11 @@ export function AIQuizGeneratorPage() {
       </header>
 
       {/* Breadcrumb */}
-      <div className="max-w-7xl mx-auto px-6 py-4">
+      <div className="py-4">
         <Breadcrumb items={[{ label: 'Courses', path: authoringPaths.courses }, { label: 'AI Quiz Generator' }]} />
       </div>
 
-      <main className="max-w-7xl mx-auto px-6 pb-12">
+      <main className="pb-12">
         {showHistory ? (
           /* History Table */
           <div className="bg-white rounded-xl border-2 border-gray-200 shadow-sm">

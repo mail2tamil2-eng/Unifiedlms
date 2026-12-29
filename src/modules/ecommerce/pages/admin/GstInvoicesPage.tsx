@@ -43,7 +43,7 @@ function SettingsForm() {
   };
 
   return (
-    <div className="flex max-w-3xl flex-col gap-5 rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
+    <div className="flex flex-col gap-5 rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
       <Toggle checked={g.enabled} onChange={set('enabled')} label="GST enabled" description="Calculate GST on checkout. Turn off only if the seller is exempt — not to hide tax." />
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <FormField label="Seller legal name" required error={errors.legalName}>

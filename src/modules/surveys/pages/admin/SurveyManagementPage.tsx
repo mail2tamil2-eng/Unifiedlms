@@ -28,7 +28,7 @@ export default function SurveyManagementPage() {
   const templates = surveys.filter((s) => s.isTemplate);
 
   return (
-    <div className="mx-auto max-w-[1280px] space-y-5">
+    <div className="space-y-5">
       <PageHeader
         title="Survey Management"
         breadcrumbs={[{ label: 'Dashboard', onClick: () => navigate('/dashboard') }, { label: 'Survey Management' }]}

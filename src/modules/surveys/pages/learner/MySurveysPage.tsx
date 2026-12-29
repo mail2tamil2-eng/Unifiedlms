@@ -37,7 +37,7 @@ export default function MySurveysPage() {
   ];
 
   return (
-    <div className="mx-auto max-w-[1280px] space-y-5">
+    <div className="space-y-5">
       <PageHeader
         title="My Surveys"
         breadcrumbs={[{ label: 'Dashboard', onClick: () => navigate('/dashboard') }, { label: 'My Surveys' }]}

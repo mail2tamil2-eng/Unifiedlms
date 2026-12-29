@@ -27,7 +27,7 @@ const OrderDetailsPage = lazy(() => import('./pages/OrderDetailsPage').then((m) 
  */
 function ModuleRoot() {
   return (
-    <div className="ecommerce-module mx-auto max-w-[1280px]">
+    <div className="ecommerce-module">
       <SuspenseOutlet />
     </div>
   );

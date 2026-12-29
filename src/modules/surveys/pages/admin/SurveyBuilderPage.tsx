@@ -31,7 +31,7 @@ export default function SurveyBuilderPage() {
 
   if (id && !editing) {
     return (
-      <div className="mx-auto max-w-[1280px] space-y-5">
+      <div className="space-y-5">
         <PageHeader title="Edit Survey" onBack={() => navigate(surveyPaths.list)} />
         <div className="rounded-xl border border-border bg-white">
           <EmptyState icon={ClipboardList} title="Survey not found" description="It may have been deleted."
@@ -142,7 +142,7 @@ function Builder({ editing, template }: { editing?: Survey; template?: Survey })
   };
 
   return (
-    <div className="mx-auto max-w-[1280px] space-y-6">
+    <div className="space-y-6">
       <PageHeader
         title={heading}
         badge={<StatusBadge status="step">{step === 'settings' ? 'Step 1 of 2 · Settings' : 'Step 2 of 2 · Questions'}</StatusBadge>}

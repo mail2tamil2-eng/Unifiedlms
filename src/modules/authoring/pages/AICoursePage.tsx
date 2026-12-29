@@ -826,7 +826,7 @@ export function AICoursePage({ onRestart }: { onRestart: () => void }) {
       )}
       {/* Header */}
       <header className="bg-white border-b border-gray-200 sticky -top-6 -mx-8 -mt-6 z-30">
-        <div className="px-6 py-4 flex items-center justify-between">
+        <div className="px-8 py-4 flex items-center justify-between">
           <div className="flex items-center gap-4">
             <button aria-label="Back" onClick={() => step === 2 ? setStep(1) : navigate(-1)} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
               <ArrowLeft className="w-5 h-5 text-gray-600" />

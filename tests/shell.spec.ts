@@ -63,12 +63,11 @@ test('demo "view as" switches role, guards follow it, and can be reset', async (
   await page.getByRole('menuitemcheckbox', { name: 'Learner' }).click();
   await expect(page).toHaveURL('/dashboard'); // learners may not open the fixture module; their home is the dashboard
   await expect(page.getByRole('banner').getByText('Learner', { exact: true })).toBeVisible();
-  // Filtered: a lazy page's "Loading…" message is also a status (Phase 12).
-  const demoBanner = page.getByRole('status').filter({ hasText: 'Demo preview' });
-  await expect(demoBanner).toContainText('viewing as Learner');
-  await page.getByRole('button', { name: 'Back to Site Admin' }).click();
+  // No demo-role bar (D-34): the header shows the viewed role, and the user menu switches back.
+  await expect(page.getByText('Demo preview')).toHaveCount(0);
+  await page.getByRole('button', { name: /Site Administrator/ }).click();
+  await page.getByRole('menuitemcheckbox', { name: 'Site Admin (your role)' }).click();
   await expect(page.getByRole('banner').getByText('Site Admin', { exact: true })).toBeVisible();
-  await expect(demoBanner).toHaveCount(0);
 });
 
 test('workspace pages collapse the sidebar on entry, drop page padding, and leave the saved preference alone', async ({ page }) => {
@@ -104,4 +103,25 @@ test('the collapsed sidebar shows the Axle mark, does not scroll sideways, and l
   expect(await nav.evaluate((n) => n.scrollWidth - n.clientWidth)).toBe(0);
   await sidebar.getByRole('button', { name: 'Course Pricing' }).hover();
   await expect(page.getByRole('tooltip')).toHaveText('Course Pricing');
+});
+
+test('pages fill the content area with the same 32px side margins on a wide screen', async ({ page }) => {
+  // Several modules used to cap and centre their pages (1200–1400px), leaving wide empty sides (D-34).
+  await page.setViewportSize({ width: 1920, height: 1000 });
+  const pages: [string, string][] = [
+    ['/dashboard', 'Welcome Org!'],
+    ['/admin/commerce/pricing', 'Course Pricing'],
+    ['/admin/commerce/settings', 'E-Commerce Settings'],
+    ['/admin/surveys', 'Survey Management'],
+    ['/ai-credits', 'Sunrise Institute'],
+    ['/profile', 'Profile'],
+  ];
+  for (const [path, heading] of pages) {
+    await page.goto(path);
+    const h1 = page.getByRole('heading', { level: 1, name: heading });
+    await expect(h1).toBeVisible();
+    const main = await page.locator('main').boundingBox();
+    const box = await h1.boundingBox();
+    expect(Math.round(box!.x - main!.x), path).toBe(32);
+  }
 });
