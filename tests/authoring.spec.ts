@@ -286,3 +286,26 @@ test('the four dashboard cards are the same height', async ({ page }) => {
   expect(heights).toHaveLength(4);
   expect(new Set(heights).size).toBe(1);
 });
+
+for (const width of [1920, 1440]) {
+  test(`at ${width}px the dashboard cards have no empty space below their content`, async ({ page }) => {
+    // D-37: equal heights alone left the stat cards padded out to the taller "Recently Created Course".
+    await page.setViewportSize({ width, height: 1000 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await withSession(page, CREATOR_SESSION);
+    await page.goto('/authoring');
+    const row = page.getByText('Recently Created Course').locator('xpath=ancestor::div[contains(@class,"grid")][1]');
+    await expect(row).toBeVisible();
+    const spare = await row.evaluate((g) =>
+      [...g.children].map((c) => {
+        const card = c.firstElementChild as HTMLElement;
+        const cs = getComputedStyle(card);
+        const content = [...card.children].reduce((sum, e) => sum + e.getBoundingClientRect().height, 0);
+        return Math.round(card.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - content);
+      }),
+    );
+    // "Recently Created Course" spreads its two parts apart, so it may have a little room between them.
+    for (const s of spare.slice(0, 3)) expect(s).toBeLessThanOrEqual(2);
+    expect(spare[3]).toBeLessThanOrEqual(16);
+  });
+}
