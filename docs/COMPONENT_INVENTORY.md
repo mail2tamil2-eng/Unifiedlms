@@ -64,7 +64,7 @@ Identical in **CA, CR, CO** (only `Toast.tsx` differs in CA). EC holds a re-them
 | `ViewSwitcher` | – | unused | – | – | – | – | dev role switcher |
 | `Breadcrumb` | ✔ | dead | dead | ✔ | – | – | Breadcrumb |
 | `ProtectedRoute` | ✔ live | dead | dead | ✔ (not wired) | – | – | **RouteGuard** (role-aware) |
-| `LicenseInfo` | ✔ live (header) | – | – | ✔ | – | – | header slot widget |
+| `LicenseInfo` | ✘ removed (D-38) | – | – | ✔ | – | – | header slot widget |
 | `StatsCard`, `Hero`, `RecentCourse` | ✔ Dashboard | dead | dead | ✔ | – | – | StatWidget / Hero |
 | `CourseTable`, `DashboardCourseTable` | ✔ | dead | dead | ✔ | – | – | DataTable |
 | `CreateCourseModal` | ✔ | dead | dead | ✔ | – | – | Modal |

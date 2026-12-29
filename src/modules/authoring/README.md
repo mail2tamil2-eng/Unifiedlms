@@ -20,8 +20,9 @@ Role: Course Creator. Data is the source mock data and stays in `localStorage` u
 (`authoring-courses-v1` for courses, plus the translation workspace's per-course keys). There is no backend:
 generation, translation and publishing are the source's simulations.
 
-The shell header shows **License Info** (Phase 10b, `components/LicenseInfo.tsx`) for Course Creators: licence
-usage and when a licence is consumed. `CourseProvider` is the module's `Provider`, so the header can read the courses.
+The header's **License Info** button and dialog (Phase 10b) were removed at your request (D-38); the dashboard's
+"Used vs Available License" card still shows usage, and Publish is still blocked at the licence limit.
+`CourseProvider` is the module's `Provider`.
 
 ## What changed from the source
 - **Routes:** the source's `/dashboard`, `/courses`, `/ai-create-course` and `/courses/:id/translations` move under
@@ -84,7 +85,7 @@ None of this was reachable from the UI.
 - `tests/authoring-generators.spec.ts`: the AI Course Generator (details, outline, course, delete confirm,
   publish, start over) and AI Quiz Generator (token notice, generate, delete selected, translate, history), with axe.
 - `tests/authoring-upload.spec.ts`: PPT/PDF to SCORM from the Create Course dialog (upload, settings, keyboard and
-  button reorder, preview, publish, Edit reopens it), the Multi-format option, License Info, with axe.
+  button reorder, preview, publish, Edit reopens it), the Multi-format option, no License Info in the header (D-38), with axe.
 - Storybook: `Modules/Content Authoring`.
 
 See DECISIONS.md D-20, D-21, D-22, D-29.

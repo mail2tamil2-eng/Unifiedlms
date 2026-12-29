@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 import { expect, test, type Page } from '@playwright/test';
 import { CREATOR_SESSION, trackErrors, withSession } from './helpers.ts';
 
-/* PPT/PDF to SCORM (code.zip CreateCoursePage) and License Info (Phase 10b, D-29). */
+/* PPT/PDF to SCORM (code.zip CreateCoursePage, Phase 10b, D-29). License Info was removed (D-38). */
 
 const axeSource = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
 
@@ -82,13 +82,10 @@ test('Custom Course Creation opens the Multi-format option (coming soon, as in t
   await expect(page.getByRole('button', { name: /PPT\/PDF to SCORM/ })).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('License Info in the header shows usage and the licence rules', async ({ page }) => {
+test('there is no License Info button in the header (D-38)', async ({ page }) => {
   await page.goto('/authoring/courses');
-  await page.getByRole('button', { name: 'License Info' }).click();
-  const dialog = page.getByRole('dialog', { name: 'License Management' });
-  await expect(dialog.getByRole('progressbar', { name: 'Licenses used' })).toBeVisible();
-  await expect(dialog.getByRole('row', { name: /Publish Yes/ })).toBeVisible();
-  expect(await axeViolations(page)).toEqual([]);
+  await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
+  await expect(page.getByRole('banner').getByRole('button', { name: 'License Info' })).toHaveCount(0);
 });
 
 test('the upload page has no WCAG 2.2 AA violations on each step', async ({ page }) => {

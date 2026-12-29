@@ -4,7 +4,6 @@ import { useParams, useSearchParams } from 'react-router';
 import { BookOpen, Brain, Sparkles } from 'lucide-react';
 import type { ModuleContract, ShellRouteHandle } from '@/platform/module-contract';
 import { SuspenseOutlet } from '@/platform/SuspenseOutlet';
-import { LicenseInfo } from './components/LicenseInfo';
 import { CourseProvider, useCourseContext } from './context/CourseContext';
 import { AUTHORING_BASE, authoringPaths } from './paths';
 import './components/CoursePresentation.css';
@@ -44,7 +43,7 @@ function NewUploadCoursePage() {
 }
 
 /** Replaces the source Layout: the "create course" modal and the outlet context pages read. The course store is the
- *  module's Provider (Phase 10b), so the header's License Info can read it too. */
+ *  module's Provider (Phase 10b). The header's License Info used it too, until it was removed (D-38). */
 function AuthoringLayout() {
   const [createOpen, setCreateOpen] = useState(false);
   // The modal's code loads the first time it opens; it then stays mounted so its closing animation still plays.
@@ -73,7 +72,6 @@ export const authoringModule: ModuleContract = {
   basePath: AUTHORING_BASE,
   roles: ['course_creator'],
   Provider: CourseProvider,
-  HeaderAction: LicenseInfo,
   // The authoring dashboard is the Course Creator's Home (Phase 12, D-31), so it has no nav entry of its own.
   homeFor: ['course_creator'],
   routes: [
