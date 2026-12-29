@@ -635,8 +635,8 @@ export function AICreateCoursePage() {
         {/* 24px gap below the fixed app header */}
         <div aria-hidden="true" style={{ height: 24 }} />
 
-        {/* ---- Centered content area ---- */}
-        <div style={{ width: 'min(1120px, calc(100% - 64px))', margin: '0 auto', paddingBottom: 32 }}>
+        {/* ---- Content area: full width with the shell's 32px side margins (D-35) ---- */}
+        <div style={{ padding: '0 32px 32px' }}>
 
           {/* Page heading */}
           <div>
@@ -666,7 +666,7 @@ export function AICreateCoursePage() {
           </div>
 
           {/* ---- 2-column body (28px below breadcrumb) ---- */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 760px) 320px', gap: 24, alignItems: 'start', paddingTop: 28 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 320px', gap: 24, alignItems: 'start', paddingTop: 28 }}>
 
           {/* ==== LEFT: Form ==== */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -1552,8 +1552,8 @@ export function AICreateCoursePage() {
         </div>{/* end scrollable area */}
 
         {/* ---- Bottom action bar — pinned to bottom of flex column ---- */}
-        <div style={{ flexShrink: 0, background: '#fff', borderTop: '1px solid #E5E7EB', padding: '14px 28px' }}>
-          <div style={{ maxWidth: 1280, margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div style={{ flexShrink: 0, background: '#fff', borderTop: '1px solid #E5E7EB', padding: '14px 32px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <button
               onClick={() => navigate(-1)}
               style={{ padding: '9px 20px', fontSize: 13, fontWeight: 500, color: '#374151', border: '1px solid #E5E7EB', borderRadius: 9, background: '#fff', cursor: 'pointer', transition: 'background 0.12s' }}

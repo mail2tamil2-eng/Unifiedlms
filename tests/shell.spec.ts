@@ -125,3 +125,17 @@ test('pages fill the content area with the same 32px side margins on a wide scre
     expect(Math.round(box!.x - main!.x), path).toBe(32);
   }
 });
+
+test('Create Course (a workspace page) also uses the 32px side margins at full width', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1000 });
+  await page.addInitScript(() => localStorage.setItem('axle.platform.demo-role', JSON.stringify('course_creator')));
+  await page.goto('/authoring/courses/new');
+  const h1 = page.getByRole('heading', { level: 1, name: 'Create Course' });
+  await expect(h1).toBeVisible();
+  const main = (await page.locator('main').boundingBox())!;
+  const back = (await page.getByRole('button', { name: /back/i }).first().boundingBox())!;
+  expect(Math.round(back.x - main.x)).toBe(32);
+  // The form card reaches the Live Preview column, which ends 32px from the right edge.
+  const preview = (await page.getByText('Live Preview', { exact: true }).locator('xpath=ancestor::div[contains(@style,"border")][1]').boundingBox())!;
+  expect(Math.round(main.x + main.width - (preview.x + preview.width))).toBe(32);
+});
